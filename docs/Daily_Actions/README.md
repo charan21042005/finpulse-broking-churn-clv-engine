@@ -38,7 +38,7 @@ Daily logs will be drafted alongside each build day. This index and the sprint g
 
 | Sprint | Days | Focus | Guide | Status |
 | :---: | :---: | :--- | :--- | :---: |
-| **1 · Data & SQL** | 01–03 | Repository foundation, synthetic broking records, DuckDB features | [Sprint 1 guide](./Sprint_1_Data_and_SQL/README.md) | Day 1 scaffold started |
+| **1 · Data & SQL** | 01–03 | Repository foundation, synthetic broking records, DuckDB features | [Sprint 1 guide](./Sprint_1_Data_and_SQL/README.md) | Day 1 schema verified |
 | **2 · Churn, CLV & Personas** | 04–06 | Temporal model benchmark, calibration, brokerage CLV, GMM | [Sprint 2 guide](./Sprint_2_Churn_CLV_and_Personas/README.md) | Planned |
 | **3 · Explainability & API** | 07–09 | SHAP, Next-Best-Action, FastAPI contracts | [Sprint 3 guide](./Sprint_3_Explainability_and_API/README.md) | Planned |
 | **4 · UI & Delivery** | 10–12 | Executive and RM portal, quality suite, reproducible delivery | [Sprint 4 guide](./Sprint_4_Dashboard_and_Delivery/README.md) | Planned |
@@ -67,7 +67,8 @@ Each daily action log should use a consistent, reviewable structure:
 docs/Daily_Actions/
 ├── README.md
 ├── Sprint_1_Data_and_SQL/
-│   └── README.md
+│   ├── README.md
+│   └── Day_01_Action_Log.md
 ├── Sprint_2_Churn_CLV_and_Personas/
 │   └── README.md
 ├── Sprint_3_Explainability_and_API/

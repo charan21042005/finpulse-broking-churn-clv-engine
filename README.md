@@ -135,7 +135,7 @@ Each working area has a focused README with its purpose, contents, conventions, 
 
 | Sprint | Days | Deliverables | Status |
 | :---: | :---: | :--- | :---: |
-| **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | 🚧 Day 1 scaffold |
+| **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | ✅ Day 1 schema verified |
 | **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | 📅 Planned |
 | **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | 📅 Planned |
 | **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | 📅 Planned |
@@ -197,7 +197,7 @@ Notebooks follow the project's `INT234` reference: short numbered steps, direct 
 | `trades_fno_equity` | One executed trade | Timestamp, exchange, segment, turnover, brokerage, realized P&L, margin flag |
 | `support_tickets` | One CRM support interaction | Issue category, resolution time, CSAT, escalation flag |
 
-Primary and foreign keys preserve entity relationships. Domain checks validate categories and numeric ranges. Trade access paths are indexed on client and timestamp columns.
+Primary and foreign keys preserve entity relationships. Domain checks validate categories and numeric ranges. Trades use a composite `(client_id, trade_timestamp)` index for per-client time-ordered access.
 
 ---
 

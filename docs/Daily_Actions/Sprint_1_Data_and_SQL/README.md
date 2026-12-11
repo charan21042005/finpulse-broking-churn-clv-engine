@@ -24,11 +24,11 @@ Build the data backbone for FinPulse AI: a normalized four-table broking schema,
 
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
-| **01** | Repository scaffold and relational schema | Four tables, keys/checks, and successful schema creation in a fresh DuckDB database |
+| **01** | Repository scaffold and relational schema | [Day 1 action log](./Day_01_Action_Log.md) · Four tables, keys/checks, and successful schema creation in a fresh DuckDB database |
 | **02** | Synthetic data generation and visual EDA | At least 100K linked records, data-quality checks, and documented plots |
 | **03** | SQL feature pipeline and RFM | CTE/window feature query, ABT checks, and cutoff leakage verification |
 
-Daily logs and the command runbook will be added as each day is developed. The Day 1 scaffold exists; database execution still needs to be verified in DuckDB.
+The Day 1 action log is complete. Logs and the command runbook for Days 2–3 will be added as those builds are developed. The Day 1 scaffold and four-table schema have been executed and verified in DuckDB 1.5.6; the generated database contains the empty schema, with synthetic record generation scheduled for Day 2.
 
 ## 🧠 Concepts to Cover
 
@@ -41,6 +41,7 @@ Daily logs and the command runbook will be added as each day is developed. The D
 ## 🧰 Expected Artifacts
 
 - [`src/sql/01_schema.sql`](../../../src/sql/01_schema.sql)
+- [`Day_01_Action_Log.md`](./Day_01_Action_Log.md)
 - `notebooks/01_data_generation_and_eda.ipynb`
 - `notebooks/02_sql_feature_engineering_eda.ipynb`
 - `src/sql/02_feature_pipeline.sql`

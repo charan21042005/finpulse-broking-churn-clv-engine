@@ -22,7 +22,7 @@ This folder is the source of truth for relational schema and SQL feature computa
 
 | Script | Responsibility | Status |
 | :--- | :--- | :---: |
-| [`01_schema.sql`](./01_schema.sql) | Four broking entities, keys, domain checks, and access indexes | Scaffolded |
+| [`01_schema.sql`](./01_schema.sql) | Four broking entities, keys, domain checks, and composite trade access index | Implemented; execution verified |
 | `02_feature_pipeline.sql` | CTE/window feature pipeline and client ABT | Planned |
 | `03_cohort_analytics.sql` | Acquisition retention and brokerage-at-risk views | Planned |
 

@@ -27,7 +27,7 @@ This directory stores the local DuckDB database used for SQL feature engineering
 | `trades_fno_equity` | `trade_id` | NSE/BSE execution, brokerage, P&L, and margin flag |
 | `support_tickets` | `ticket_id` | Client support and resolution outcome |
 
-The database file is created when the schema command is run; it is a generated local artifact and is not currently present in the repository.
+The Day 1 schema command creates `finpulse_broking.duckdb` locally with the four empty tables and indexes. DuckDB files are ignored by Git because the warehouse is a generated artifact; the versioned SQL recreates it.
 
 ## ⚙️ Initialize
 

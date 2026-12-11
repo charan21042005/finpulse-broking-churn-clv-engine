@@ -48,9 +48,8 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     escalated_flag    INTEGER NOT NULL DEFAULT 0 CHECK (escalated_flag IN (0, 1))
 );
 
--- DuckDB ART indexes are single-column. Index both columns used by the
--- roadmap's (client_id, trade_timestamp) access pattern.
-CREATE INDEX IF NOT EXISTS idx_trades_client_id ON trades_fno_equity (client_id);
-CREATE INDEX IF NOT EXISTS idx_trades_timestamp ON trades_fno_equity (trade_timestamp);
+-- Supports the roadmap's per-client, time-ordered trade access pattern.
+CREATE INDEX IF NOT EXISTS idx_trades_client_timestamp
+    ON trades_fno_equity (client_id, trade_timestamp);
 CREATE INDEX IF NOT EXISTS idx_holdings_client_id ON demat_holdings (client_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_client_id ON support_tickets (client_id);
