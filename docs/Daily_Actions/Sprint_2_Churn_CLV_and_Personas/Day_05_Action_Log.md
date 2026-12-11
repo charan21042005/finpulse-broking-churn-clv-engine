@@ -168,6 +168,80 @@ Day 4 established these signup-date cohorts:
 
 The data has one feature cutoff and one forward label month, so these are chronological **signup cohorts**, not repeated calendar prediction months. This is not a true multi-month outcome-period backtest. The limitation carries forward from Day 4 and is included in the JSON report.
 
+### 4.1 Why a validation cohort is needed at all
+
+Model development has more than one kind of learning. The base classifier learns how features relate to the label. A calibration method then learns how the base classifier's score values relate to observed event frequencies. If both jobs use the same examples, the calibration layer sees outcomes that have already influenced the fitted classifier and can look more accurate than it will on new clients.
+
+We therefore need three roles:
+
+| Data role | The question answered | What learns from it? |
+| :--- | :--- | :--- |
+| Training | Which feature patterns help distinguish the target? | Preprocessing and base classifier parameters. |
+| Validation | How should this fitted model's scores map to probabilities? | Calibration mapping only. |
+| Test | How well did the full frozen procedure generalize? | Nothing; metrics are calculated after fitting is complete. |
+
+This is the same reason a final exam should not be used to teach the student who is taking it. Once test outcomes are used to change a model, threshold, feature, or calibration map, the test cohort has become development data and a new later cohort is needed for a clean final assessment.
+
+### 4.2 What is supervised binary classification?
+
+The project is a **supervised learning** problem because every training client has an input row `x` and a known outcome `y`. It is **binary classification** because the target has two values: `1` for no qualifying trade during the generated next 30 days, and `0` otherwise. It is a **tabular** problem because each client is represented by columns such as recency, brokerage, loss weeks, and support history.
+
+At a high level, training searches for a function `f(x)` that maps an input row to an estimate of its outcome. A classifier can produce a class decision or a class score. A useful ranking model gives higher scores to more positive rows. A probability-ready model also has a score whose numeric scale means something as a frequency. Those are separate requirements.
+
+The selected Day 4 estimator is an XGBoost gradient-boosted tree pipeline with positive-class weighting. A tree makes if/else splits such as “is 90-day inactivity above this threshold?” A boosted model adds many small trees sequentially. Each new tree is trained to improve errors left by the preceding ensemble. The pipeline also handles categorical and numeric columns so the same transformations used at fit time are repeated at prediction time.
+
+### 4.3 Class weighting, ranking, and prevalence
+
+Only around one client in six has the synthetic positive label. If a model predicted “no churn” for everybody, it would appear accurate because negatives are common, while identifying no clients for retention review. Class weighting changes the training penalty so positive errors matter more. This can help the model learn a useful boundary, but it changes the effective training objective and can shift the model's score scale away from the unweighted population frequency.
+
+Imagine an artificially balanced training sample with 50 positive and 50 negative examples. A score of 0.50 in that sample does not mean a real population with 16% prevalence has a 50% event chance. Sample construction and the true base rate matter. Class weighting is not exactly the same as resampling, but it likewise changes how strongly each class influences optimization. This is why Day 5 evaluates probabilities rather than assuming `predict_proba` is calibrated automatically.
+
+The development-prevalence reference uses a deliberately simple predictor: assign every test client the positive rate observed in training plus validation. Its Brier score is a baseline for the test cohort. The calibrated model's 0.1365 score is slightly below this constant-rate reference (0.1369), so its probabilities contain modest useful variation beyond merely repeating the overall development rate. The small difference should be interpreted carefully and rechecked on additional later cohorts.
+
+### 4.4 Probability quality metrics from first principles
+
+For a binary outcome, `y_i` is either zero or one and `p_i` is the model's estimate of the chance that `y_i = 1`.
+
+#### Brier score
+
+`BS = (1 / N) × Σ (p_i - y_i)^2`
+
+The squared error gives each row a loss between zero and one. If `y=1` and `p=0.8`, the loss is `0.04`. If `y=0` and `p=0.8`, the loss is `0.64`; confident mistakes hurt more. The perfect score is zero. A constant predictor at the observed prevalence is a useful anchor, but Brier score also reflects separation and outcome uncertainty, so it is not a calibration-only statistic.
+
+#### Log loss
+
+`LogLoss = -(1 / N) × Σ [y_i log(p_i) + (1-y_i) log(1-p_i)]`
+
+Log loss is the negative log likelihood of the outcomes under the probabilities the model assigned. When the event occurs, `-log(p)` is small for a high probability and large for a low probability. A highly confident wrong probability receives a particularly large penalty. We clip values just inside zero and one for safe logarithms because `log(0)` is undefined.
+
+#### Average precision and capacity metrics
+
+Average precision summarizes precision as recall increases down the ranked list. It is especially useful when the positive class is a minority. It does not tell us whether a probability of 0.30 means a 30% frequency. Precision@Top-20% asks how many positives are in the highest-scored fifth; Recall@Top-20% asks what fraction of all positives are captured there. Lift divides that top-fifth precision by the cohort-wide event prevalence. These make a model's fixed review capacity interpretable.
+
+Calibration can change these ranking metrics because isotonic regression is a stepwise mapping. If many unique raw scores collapse into the same calibrated value, the order within tied groups is no longer informative to a ranking metric. That explains why Day 5's average precision shifted from 0.2049 to 0.1972 even as Brier and log loss improved. We report both and do not claim calibration improved every property.
+
+### 4.5 How a reliability diagram should be read
+
+The diagram groups predictions into approximately equal-sized bins. If a bin's average estimate is 0.20 and 20% of its outcomes are positive, that group looks calibrated. If actual frequency is 0.35, the model underpredicted the group; if it is 0.08, it overpredicted it. The diagonal is the ideal reference.
+
+Each point summarizes a group, not a guarantee about one account. A bin with a few rows has noisy observed frequencies; a curve close to the diagonal on one held-out cohort can still move on another sample. The notebook's decile-size labels make the support behind each point more visible. A full uncertainty interval would require repeated sampling and should be introduced when the dataset has enough independent observation periods.
+
+### 4.6 Isotonic regression as a sorting-and-pooling algorithm
+
+The calibration inputs are pairs `(s_i, y_i)`, where `s_i` is the frozen model's validation score and `y_i` is the known validation label. First sort clients by `s_i`. If the model score is a useful risk order, a larger score should not turn into a smaller calibrated probability. Isotonic regression imposes that monotonicity while minimizing squared error over fitted values:
+
+`minimize Σ (y_i - g(s_i))²` subject to `g(s_a) ≤ g(s_b)` whenever `s_a ≤ s_b`.
+
+The pool-adjacent-violators algorithm begins with ordered observations or score blocks. Whenever a neighboring block has a larger observed positive fraction than the block after it, the two blocks violate the non-decreasing rule. It pools them and assigns their combined weighted mean. It repeats until no adjacent violation remains. This is why the fitted result looks like flat steps rather than a smooth curve.
+
+Isotonic regression has few shape assumptions, which makes it flexible. It can also memorize noise if calibration data is sparse, and flat blocks create ties. A sigmoid/Platt-style method instead fits a two-parameter S-shaped curve; it is less flexible but can be more stable on a small sample. Day 5 uses isotonic because that is the project plan and 1,505 validation examples are available, while keeping validation-size sensitivity as a known question.
+
+### 4.7 A short example of calibration versus classification
+
+Suppose ten comparable clients receive probability 0.20. A calibrated group would produce roughly two positive outcomes over many repeated comparable samples. This does not mean we can point to which exact two clients will be positive. A classification threshold, for example `p >= 0.50`, would label all ten as negative even though the probabilities may be valuable for ranking or expected-value planning. Thresholding throws away probability detail and should be chosen based on intervention capacity and costs, not assumed to be 0.50 by convention.
+
+For outreach, false positives consume staff time and false negatives leave a potentially disengaging client uncontacted. The right threshold depends on contact cost, customer experience, achievable retention impact, and the financial value of a retained relationship. Day 5 does not choose a causal outreach threshold because the synthetic dataset contains no randomized intervention outcomes.
+
 ### Leakage checks
 
 - The base estimator sees training rows only.
@@ -209,7 +283,31 @@ At `rₐ = 0.10`, `rₘ ≈ 0.007974`, or **0.7974% per month**. Month `t` cash 
 
 With a constant monthly run rate this is an annuity present value. A larger discount rate lowers present value, which the notebook checks with 0%, 10%, and 20% scenarios.
 
-### 5.4 Worked currency example
+### 5.4 Present value, compounding, and timing intuition
+
+Money available today and the same nominal amount available a year from now are not always economically equivalent. A present-value calculation converts future amounts into today's units using a discount rate. The rate represents the time value of money and, depending on the financial model, risk and opportunity cost. In this project the 10% is a teaching assumption; it has not been estimated from broker finance data.
+
+The annual rate is an **effective** rate: investing one unit for a year compounds it to `1 + r_a`. To find the equivalent monthly rate, solve `(1 + r_m)^12 = 1 + r_a`, giving `r_m = (1 + r_a)^(1/12) - 1`. This is why the monthly equivalent is about 0.7974%, rather than simply taking 10% / 12. Dividing by twelve gives a nominal monthly rate convention; the effective-rate conversion preserves the same total compounding over twelve months.
+
+The cash-flow timing convention matters too. The code places each monthly brokerage amount at the **end** of its month. Therefore month one is discounted for one full month and month twelve for twelve months. If brokerage arrived at the start of each month, the annuity-due value would be higher by one factor of `(1 + r_m)`. The convention is stated so the result can be reproduced and revised deliberately.
+
+For a constant end-of-month amount `C`, the present value is the finite geometric series:
+
+`PV = C/(1+r_m) + C/(1+r_m)^2 + ... + C/(1+r_m)^12`
+
+Factoring the series gives `PV = C × [1 - (1+r_m)^(-12)] / r_m`. The implementation sums the twelve individual cash flows rather than relying on the closed form. Both should match within floating-point rounding. Listing each month makes timing visible and makes later extensions (such as changing monthly activity) easier to teach.
+
+At a 0% rate, every discount factor is one and the discounted sum equals the nominal sum. At a positive rate, every factor is below one, so discounted value is lower. If the annual rate rises while cash flows stay fixed, each future amount is divided by a larger factor and present value falls. The notebook's sensitivity chart checks this monotonic relationship.
+
+### 5.5 What does this CLV number represent?
+
+The full academic definition of customer lifetime value is the present value of expected customer contribution over the relationship, potentially net of service costs, acquisition costs, retention costs, and churn probability. FinPulse's Day 5 quantity is intentionally narrower: the present value of **brokerage revenue under a flat 12-month run-rate scenario**. It is not full lifetime value because the horizon is fixed to one year, there is no survival curve, and the data does not include costs or net margin.
+
+If an account's trailing brokerage is ₹1,200, dividing by twelve produces a monthly scenario of ₹100. This implicitly assumes the client generates that amount in each future month. It is a simple baseline, not a prediction that the same trades will occur. A richer revenue model could estimate monthly brokerage from trading frequency, turnover, product mix, fee schedules, and expected client survival, then discount each month separately.
+
+The present-value calculation assumes the cash flow is known. In reality future activity is uncertain. One possible extension is expected cash flow: if `S_t` is the probability the client is still active at month `t` and `B_t` is expected brokerage conditional on being active, then `ExpectedCLV = Σ S_t × B_t / (1+r_m)^t`. This project has only one forward month of labels, so it cannot estimate `S_t` across months 1–12 reliably. The flat run-rate formula keeps this missing evidence visible rather than pretending to have learned a survival curve.
+
+### 5.6 Worked currency example
 
 Suppose trailing brokerage is ₹1,200:
 
@@ -220,7 +318,7 @@ Suppose trailing brokerage is ₹1,200:
 
 This is an example of the formula, not a claim that a client will generate exactly ₹100 each future month.
 
-### 5.5 What zero brokerage means
+### 5.7 What zero brokerage means
 
 If trailing brokerage is zero, the simple historical run-rate scenario returns zero monthly brokerage, zero nominal 12-month brokerage, and zero discounted CLV. It does not mean the customer has no future potential; it means this specific historical run-rate method has no recorded brokerage from which to project.
 
@@ -280,11 +378,11 @@ This is deliberately a run-rate scenario. It does not forecast trading volume wi
 
 ### 7.6 Calculate and rank brokerage-at-risk
 
-`score_brokerage_at_risk` multiplies calibrated churn probability by discounted CLV for each held-out client, then sorts descending by expected amount. The report's top-20% cohort means the highest 20% of **clients** by this combined score, rounded up to a whole client. It is a review-capacity illustration, not a claim that those accounts will churn or that a specific intervention will save the displayed amount.
+`run_clv_workflow` multiplies calibrated churn probability by discounted CLV for each held-out client, then sorts descending by expected amount. The report's top-20% cohort means the highest 20% of **clients** by this combined score, rounded up to a whole client. It is a review-capacity illustration, not a claim that those accounts will churn or that a specific intervention will save the displayed amount.
 
 ### 7.7 Verify and write outputs
 
-`verify_financial_outputs` checks probability bounds, nonnegative CLV, risk bounds, and the requested Brier gates. The workflow writes:
+`run_clv_workflow` checks probability bounds, nonnegative CLV, and the risk bound before writing outputs. It calculates the requested Brier gates from the raw and calibrated test metrics, then writes:
 
 | Output | Purpose |
 | :--- | :--- |
@@ -305,7 +403,10 @@ Open [`notebooks/04_probability_calibration_and_clv.ipynb`](../../../notebooks/0
 3. **Monthly cash-flow chart:** shows how equal projected monthly brokerage is reduced by discounting. Later cash flows have smaller present values.
 4. **Top brokerage-at-risk bar chart:** ranks the accounts by the combined probability-and-value score. It is designed to explain why a high-risk, low-value row can rank below a moderate-risk, higher-value row.
 5. **CLV and risk distributions:** reveal skew and concentration. A few high historical brokerage clients can drive a long right tail.
-6. **Discount-rate sensitivity:** compares 0%, 10%, and 20% effective annual assumptions. The ranking may remain similar while each present value decreases as the rate rises.
+6. **Reliability-bin support:** pairs predicted and observed rates with the number of clients behind each calibrated bin. This helps explain why small bins are noisy.
+7. **Risk/value map:** plots calibrated churn probability against discounted CLV with brokerage-at-risk as color, separating the score's two ingredients.
+8. **Cumulative risk capture:** shows the share of total estimated brokerage-at-risk included as the highest-ranked client fraction grows. It contextualizes review capacity without implying recoverability.
+9. **Discount-rate sensitivity:** compares 0%, 10%, and 20% effective annual assumptions. The ranking may remain similar while each present value decreases as the rate rises.
 
 Charts are diagnostic summaries, not proof of individual-level certainty. With synthetic data, patterns reflect the generator's rules and are teaching examples rather than estimates of a real brokerage population.
 

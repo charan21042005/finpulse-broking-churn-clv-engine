@@ -25,7 +25,7 @@ Build a chronological signup-cohort churn benchmark, calibrate client risk proba
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
 | **04** | Temporal split and imbalanced model benchmark | [Day 4 action log](./Day_04_Action_Log.md) · Logistic baseline, LightGBM/XGBoost, class weights versus training-fold SMOTENC |
-| **05** | Probability calibration and 12-month brokerage CLV | [Day 5 action log](./Day_05_Action_Log.md) · isotonic calibration, discounted brokerage scenario, six notebook visuals |
+| **05** | Probability calibration and 12-month brokerage CLV | [Day 5 action log](./Day_05_Action_Log.md) · isotonic calibration, discounted brokerage scenario, expanded notebook visuals |
 | **06** | PCA and four-component GMM segmentation | BIC/silhouette diagnostics, soft memberships, and persona profiles |
 
 ## 🧠 Concepts to Cover

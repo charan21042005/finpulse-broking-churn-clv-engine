@@ -149,6 +149,8 @@ Each working area has a focused README with its purpose, contents, conventions, 
 - Python 3.11 or later
 - Git
 
+The local environment layout and rebuild notes are in [`.venv/README.md`](.venv/README.md). Only its README guides are versioned; the interpreter and installed packages remain local generated files.
+
 ### 1. Clone the repository
 
 ```bash
