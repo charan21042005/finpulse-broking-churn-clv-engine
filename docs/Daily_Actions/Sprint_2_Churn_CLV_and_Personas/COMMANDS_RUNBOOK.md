@@ -37,3 +37,27 @@ $env:JUPYTER_PATH = (Resolve-Path .venv).Path + "\share\jupyter"
 ```
 
 The reported split is a chronological signup-cohort proxy because the current synthetic warehouse contains one feature snapshot and one forward label month. See the [Day 4 action log](./Day_04_Action_Log.md) for the interpretation and measured result.
+
+## Run the Day 5 calibration and CLV workflow
+
+```powershell
+.venv\Scripts\python.exe -m src.ml.clv_engine
+```
+
+This refits the selected Day 4 estimator on the training cohort, calibrates on validation, evaluates on test, and writes `day05_clv_report.json`, a local calibrated model, and a ranked synthetic client CSV under `models/artifacts/`.
+
+## Execute the Day 5 notebook
+
+```powershell
+.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks/04_probability_calibration_and_clv.ipynb --output 04_probability_calibration_and_clv.ipynb --output-dir notebooks --ExecutePreprocessor.kernel_name=finpulse-ml --ExecutePreprocessor.timeout=1800
+```
+
+The notebook includes a reliability diagram, raw/calibrated score distributions, monthly discounted cash flows, top brokerage-at-risk clients, CLV/risk distributions, and discount-rate sensitivity. The generated report's test Brier score was 0.1365 (raw: 0.2398), meeting the requested `< 0.14` threshold.
+
+## Inspect the Day 5 report
+
+```powershell
+.venv\Scripts\python.exe -c "import json; from pathlib import Path; d=json.loads(Path('models/artifacts/day05_clv_report.json').read_text(encoding='utf-8')); print(d['test_raw_metrics']); print(d['test_calibrated_metrics']); print(d['calibration_gates']); print(d['clv_summary'])"
+```
+
+See the [Day 5 action log](./Day_05_Action_Log.md) for derivations, beginner-first code walkthrough, results, and limits. The 30-day no-trade probability multiplied by 12-month brokerage CLV is explicitly a planning proxy, not a survival forecast.

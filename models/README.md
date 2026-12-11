@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-7C3AED?style=flat-square" alt="SHAP" />
-  <img src="https://img.shields.io/badge/Status-Day_4_Benchmark-16A34A?style=flat-square" alt="Day 4 benchmark" />
+  <img src="https://img.shields.io/badge/Status-Days_4--5_Built-16A34A?style=flat-square" alt="Days 4 and 5 built" />
 </p>
 
 ---
@@ -16,7 +16,7 @@
 
 ## 📌 Purpose
 
-Store model outputs produced by the notebooks, including serialized estimators and machine-readable evaluation summaries. Day 4 writes a local fitted churn pipeline and a JSON benchmark report from the versioned training code and synthetic DuckDB warehouse.
+Store model outputs produced by the notebooks, including serialized estimators and machine-readable evaluation summaries. Day 4 benchmarks churn candidates. Day 5 freezes the selected base pipeline, fits validation-only isotonic calibration, and calculates a discounted brokerage value scenario for held-out clients.
 
 ## 📦 Expected Artifacts
 
@@ -28,6 +28,9 @@ Store model outputs produced by the notebooks, including serialized estimators a
 | `persona_model_*.joblib` | Scaler, PCA transform, and GMM model |
 | `artifacts/day04_churn_benchmark_metrics.json` | Signup-cohort boundaries, candidate validation/test metrics, package versions, and roadmap gate results |
 | `artifacts/churn_model_day04.joblib` | Selected fitted preprocessing and churn-estimator pipeline, generated locally |
+| `artifacts/day05_clv_report.json` | Calibration metrics and gates, 10% effective annual discount assumption, cohort sizes, and aggregate brokerage-at-risk checks |
+| `artifacts/day05_calibrated_churn_model.joblib` | Locally generated fitted base model with isotonic calibration; ignored by Git |
+| `artifacts/day05_test_brokerage_at_risk.csv` | Ranked synthetic test clients; generated locally and ignored by Git |
 
 ## 🔐 Reproducibility
 

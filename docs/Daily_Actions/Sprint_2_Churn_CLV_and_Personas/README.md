@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Sprint-2_of_4-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 2" />
   <img src="https://img.shields.io/badge/Days-04_to_06-7C3AED?style=flat-square" alt="Days 4 to 6" />
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
-  <img src="https://img.shields.io/badge/Status-Day_4_Benchmark_Built-16A34A?style=flat-square" alt="Day 4 benchmark built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--5_Built-16A34A?style=flat-square" alt="Days 4 and 5 built" />
 </p>
 
 ---
@@ -25,7 +25,7 @@ Build a chronological signup-cohort churn benchmark, calibrate client risk proba
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
 | **04** | Temporal split and imbalanced model benchmark | [Day 4 action log](./Day_04_Action_Log.md) · Logistic baseline, LightGBM/XGBoost, class weights versus training-fold SMOTENC |
-| **05** | Probability calibration and 12-month brokerage CLV | Brier score comparison and per-client brokerage-at-risk calculation |
+| **05** | Probability calibration and 12-month brokerage CLV | [Day 5 action log](./Day_05_Action_Log.md) · isotonic calibration, discounted brokerage scenario, six notebook visuals |
 | **06** | PCA and four-component GMM segmentation | BIC/silhouette diagnostics, soft memberships, and persona profiles |
 
 ## 🧠 Concepts to Cover
@@ -40,7 +40,8 @@ Build a chronological signup-cohort churn benchmark, calibrate client risk proba
 
 - `notebooks/03_churn_modeling_and_clv.ipynb`
 - Model metrics JSON and serialized model artifacts under `models/`
-- `notebooks/04_gmm_personas_and_shap_xai.ipynb` (continued in Sprint 3)
+- `notebooks/04_probability_calibration_and_clv.ipynb`
+- `notebooks/05_gmm_personas_and_shap_xai.ipynb` (personas; explainability continues in Sprint 3)
 - `Day_04_Action_Log.md` through `Day_06_Action_Log.md`
 - `COMMANDS_RUNBOOK.md` with commands verified during the sprint
 
@@ -50,9 +51,13 @@ The measured LightGBM candidate reached 0.1781 average precision and 1.107x lift
 
 Day 4 commands are collected in [`COMMANDS_RUNBOOK.md`](./COMMANDS_RUNBOOK.md).
 
+Day 5 adds [`src/ml/clv_engine.py`](../../../src/ml/clv_engine.py), an executed calibration and CLV notebook, and the detailed [Day 5 action log](./Day_05_Action_Log.md). On the held-out signup cohort, isotonic calibration reduced Brier score from 0.2398 to 0.1365, passing the requested `< 0.14` gate and beating the constant development-prevalence reference (0.1369). Brokerage-at-risk totals ₹23,200.02 under the documented 10% annual effective discount scenario. Average precision decreased slightly after isotonic calibration; the log records the ranking/calibration distinction and the single-snapshot cohort limitation.
+
+Run the Day 5 module and notebook using the PowerShell commands in [`COMMANDS_RUNBOOK.md`](./COMMANDS_RUNBOOK.md).
+
 ## ✅ Sprint Gate
 
-Compare measured PR-AUC, recall capacity, and Brier score on the held-out time cohort. Document actual performance and calibration; specification values remain targets until achieved and verified.
+Day 4's roadmap ranking targets were not met. Day 5's Brier target below 0.14 was met on the held-out signup cohort. Compare measured metrics honestly; the cohort split remains a signup-date proxy, not a repeated outcome-period backtest.
 
 ---
 

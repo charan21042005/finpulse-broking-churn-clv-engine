@@ -14,18 +14,20 @@
 
 ## Purpose
 
-This package contains reusable training workflows for the FinPulse churn and client-value project. Day 4 starts with a binary classifier that ranks clients by their synthetic forward no-trade label.
+This package contains reusable training workflows for the FinPulse churn and client-value project. Day 4 builds and compares binary classifiers for the synthetic forward no-trade label. Day 5 calibrates the selected model's probabilities and turns a trailing brokerage feature into an explicit discounted value scenario.
 
 ## Day 4 workflow
 
 | File | Responsibility |
 | :--- | :--- |
 | [`train_churn.py`](./train_churn.py) | Load the 38-feature DuckDB ABT, create signup-date cohorts, preprocess fields inside pipelines, compare logistic/LightGBM/XGBoost candidates, calculate capacity metrics, and save a metrics report plus fitted model. |
+| [`clv_engine.py`](./clv_engine.py) | Refit the selected estimator on training clients, fit isotonic calibration on validation only, evaluate the untouched test cohort, calculate 12-month discounted brokerage CLV and probability-weighted brokerage-at-risk, and write an aggregate JSON report. |
 
 Run the module from the repository root:
 
 ```powershell
 .venv\Scripts\python.exe -m src.ml.train_churn
+.venv\Scripts\python.exe -m src.ml.clv_engine
 ```
 
 ## Evaluation contract
@@ -37,6 +39,8 @@ Run the module from the repository root:
 - The JSON report records cohort boundaries, class prevalence, PR/ROC metrics, top-20% capacity metrics, package versions, and roadmap gates.
 
 The current synthetic dataset has one feature observation date and one future label month. The signup-date split is an account-cohort temporal proxy; a multi-month backtest requires repeated historical snapshots.
+
+Day 5 uses a 10% effective annual discount-rate scenario and repeats trailing 365-day brokerage as twelve equal end-of-month cash flows. Brokerage-at-risk multiplies calibrated 30-day no-trade probability by this 12-month present value; it is a planning proxy, not an intervention-effect or survival model. See the Day 5 action log for equations, worked examples, metrics, and interpretation limits.
 
 ---
 
