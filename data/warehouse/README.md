@@ -25,9 +25,9 @@ This directory stores the local DuckDB database used for SQL feature engineering
 | `users` | `client_id` | Client profile and forward 30-day label |
 | `demat_holdings` | `holding_id` | Dated client asset and margin snapshot |
 | `trades_fno_equity` | `trade_id` | NSE/BSE execution, brokerage, P&L, and margin flag |
-| `support_tickets` | `ticket_id` | Client support and resolution outcome |
+| `support_tickets` | `ticket_id` | Client support, explicit resolved state, and resolution outcome |
 
-The Day 1 schema command creates `finpulse_broking.duckdb` locally with the four empty tables and indexes. DuckDB files are ignored by Git because the warehouse is a generated artifact; the versioned SQL recreates it.
+The Day 2 notebook creates `finpulse_broking.duckdb` locally, applies the versioned schema, and loads the four validated tables. The generated DuckDB file is ignored by Git because the warehouse is a local artifact; the notebook and SQL recreate it. The notebook refuses to replace a non-empty existing warehouse.
 
 ## ⚙️ Initialize
 

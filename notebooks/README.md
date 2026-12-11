@@ -22,7 +22,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 
 | Notebook | Workflow | Stage |
 | :--- | :--- | :---: |
-| `01_data_generation_and_eda.ipynb` | Synthetic dataset, quality checks, and visual EDA | Planned |
+| [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Seeded synthetic broking records, Pandera checks, DuckDB audits, and visual EDA | **Day 2 complete** |
 | `02_sql_feature_engineering_eda.ipynb` | DuckDB SQL feature checks and behavioral visuals | Planned |
 | `03_churn_modeling_and_clv.ipynb` | Temporal model evaluation, calibration, and brokerage CLV | Planned |
 | `04_gmm_personas_and_shap_xai.ipynb` | Persona clustering, SHAP, and action policy | Planned |
@@ -34,6 +34,10 @@ This folder will hold the end-to-end visual data science and machine learning wa
 - Use clear labeled Matplotlib, Seaborn, and Plotly visuals to explain findings.
 - Fix and report random seeds; avoid duplicating reusable serving logic from `src/`.
 - Do not calculate SQL-owned temporal features in Python.
+
+## Day 2 result
+
+The executed generation workflow produced 15,000 clients, 30,000 holdings, 93,776 historical and forward execution rows, and 8,000 tickets (146,776 rows total). Pandera validation passed, all child-table client keys matched, and the sampled 30-day inactivity label was 16.25%. The artifacts are generated locally and remain ignored by Git.
 
 ---
 

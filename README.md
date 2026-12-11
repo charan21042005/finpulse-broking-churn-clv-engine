@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Day_1_Scaffold-0284C7?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 1 scaffold" />
+  <img src="https://img.shields.io/badge/Project-Day_2_Data_Validated-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 2 data validated" />
   <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=for-the-badge&logo=duckdb&logoColor=white" alt="Data target: 100K plus rows" />
   <br />
   <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL first feature store" />
