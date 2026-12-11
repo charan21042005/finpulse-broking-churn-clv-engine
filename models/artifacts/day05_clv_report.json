@@ -1,0 +1,82 @@
+{
+  "artifacts": {
+    "calibrated_model": "day05_calibrated_churn_model.joblib",
+    "ranked_test_clients": "day05_test_brokerage_at_risk.csv"
+  },
+  "base_model": "xgboost_scale_pos_weight",
+  "calibration_data_cohort": "validation",
+  "calibration_gates": {
+    "brier_below_0_14": true,
+    "brier_better_than_development_prevalence_reference": true,
+    "brier_improved_vs_raw": true
+  },
+  "calibration_method": "isotonic",
+  "clv_assumptions": {
+    "annual_effective_discount_rate": 0.1,
+    "brokerage_at_risk_formula": "calibrated P(no trade in next 30d) * discounted 12-month brokerage CLV",
+    "brokerage_source": "brokerage_365d_inr from the Day 3 historical feature table",
+    "cash_flow_schedule": "Equal monthly brokerage run rate at months 1 through 12",
+    "interpretation": "A transparent scenario proxy; it assumes the recent annual brokerage run rate continues conditionally and does not model survival or intervention effects.",
+    "monthly_effective_discount_rate": 0.007974140428903764,
+    "monthly_run_rate_formula": "brokerage_365d_inr / 12"
+  },
+  "clv_summary": {
+    "all_risk_values_within_clv": true,
+    "clients_with_positive_clv": 2887,
+    "max_brokerage_at_risk_inr": 114.00488169091703,
+    "max_brokerage_clv_12m_inr": 232.11393220517277,
+    "test_clients": 2921,
+    "top_20_percent_brokerage_at_risk_inr": 11561.97539113041,
+    "top_20_percent_clients": 585,
+    "top_20_percent_mean_churn_probability": 0.20677122511924842,
+    "top_20_percent_mean_clv_inr": 94.95953513384117,
+    "total_brokerage_at_risk_inr": 23200.02285991894,
+    "total_discounted_clv_12m_inr": 127899.37484180805
+  },
+  "cohort_boundaries": {
+    "test_from": "2025-11-30",
+    "train_before": "2025-07-07",
+    "validation_before": "2025-11-30"
+  },
+  "cohort_sizes": {
+    "test": 2921,
+    "train": 10574,
+    "validation": 1505
+  },
+  "created_at_utc": "2026-12-11T09:16:19.271247+00:00",
+  "observation_cutoff": "2026-10-31 23:59:59",
+  "project": "FinPulse AI synthetic brokerage churn and CLV",
+  "split_limitation": "All clients share one feature snapshot and one forward outcome month. This is not a multi-month temporal backtest.",
+  "split_method": "Day 4 chronological signup-date cohorts; calibration uses validation only.",
+  "target": "is_churned_30d",
+  "target_definition": "No qualifying execution in the generated forward 30-day label window.",
+  "test_calibrated_metrics": {
+    "average_precision": 0.19716821208694962,
+    "brier_score": 0.13653413087050506,
+    "clients_reviewed": 585,
+    "lift_at_top_20_percent": 1.3161892500804635,
+    "log_loss": 0.4433499555843962,
+    "precision_at_top_20_percent": 0.2153846153846154,
+    "recall_at_top_20_percent": 0.26359832635983266,
+    "top_fraction": 0.2
+  },
+  "test_development_prevalence_reference": {
+    "development_positive_rate": 0.16226508816955046,
+    "test_brier_score": 0.13686558900296839
+  },
+  "test_raw_metrics": {
+    "average_precision": 0.20487308598955428,
+    "brier_score": 0.23980330634161717,
+    "clients_reviewed": 585,
+    "lift_at_top_20_percent": 1.2430676250759933,
+    "log_loss": 0.672458632027218,
+    "precision_at_top_20_percent": 0.20341880341880342,
+    "recall_at_top_20_percent": 0.2489539748953975,
+    "top_fraction": 0.2
+  },
+  "versions": {
+    "pandas": "2.3.3",
+    "python": "3.10.11",
+    "scikit_learn": "1.7.2"
+  }
+}
