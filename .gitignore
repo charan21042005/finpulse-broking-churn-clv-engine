@@ -21,3 +21,6 @@ data/warehouse/*.duckdb.wal
 .vscode/
 .idea/
 *.log
+
+# Trained model binaries are rebuilt from versioned data and training code.
+models/artifacts/*.joblib

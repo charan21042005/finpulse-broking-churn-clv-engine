@@ -1,0 +1,259 @@
+{
+  "categorical_columns": [
+    "city_tier",
+    "acquisition_channel",
+    "kyc_segment",
+    "annual_income_band"
+  ],
+  "cohort_boundaries": {
+    "first_signup_date": "2022-09-23",
+    "last_signup_date": "2026-09-16",
+    "train_before": "2025-07-07",
+    "validation_before": "2025-11-30"
+  },
+  "cohorts": {
+    "test": {
+      "clients": 2921,
+      "positive_clients": 478,
+      "positive_rate": 0.16364258815474153
+    },
+    "train": {
+      "clients": 10574,
+      "positive_clients": 1709,
+      "positive_rate": 0.1616228484963117
+    },
+    "validation": {
+      "clients": 1505,
+      "positive_clients": 251,
+      "positive_rate": 0.16677740863787374
+    }
+  },
+  "created_at_utc": "2026-12-11T07:48:52.187400+00:00",
+  "development_positive_weight": 5.1627551020408164,
+  "feature_columns": [
+    "age",
+    "client_tenure_days",
+    "initial_margin_dep",
+    "rm_assigned_flag",
+    "city_tier",
+    "acquisition_channel",
+    "kyc_segment",
+    "annual_income_band",
+    "inactive_30d_flag",
+    "inactive_60d_flag",
+    "inactive_90d_flag",
+    "trade_count_365d",
+    "days_since_last_trade",
+    "avg_inter_trade_gap_days",
+    "max_inter_trade_gap_days",
+    "rolling_turnover_30d_inr",
+    "turnover_90d_inr",
+    "brokerage_90d_inr",
+    "turnover_365d_inr",
+    "brokerage_365d_inr",
+    "current_month_trade_count",
+    "previous_month_trade_count",
+    "mom_order_velocity_change_pct",
+    "fno_trade_count_90d",
+    "fno_realized_pnl_90d_inr",
+    "fno_loss_trade_count_90d",
+    "fno_loss_weeks_90d",
+    "fno_loss_to_deposit_pct_90d",
+    "margin_shortfall_count_90d",
+    "holdings_count",
+    "portfolio_invested_value_inr",
+    "portfolio_current_value_inr",
+    "portfolio_unrealized_pnl_pct",
+    "open_ticket_count_90d",
+    "escalated_ticket_count_90d",
+    "recency_quintile",
+    "frequency_quintile",
+    "monetary_quintile"
+  ],
+  "feature_count": 38,
+  "lightgbm_test_metrics": {
+    "average_precision_pr_auc": 0.17809194224148195,
+    "clients_reviewed": 585,
+    "lift_at_top_20_percent": 1.107270321496263,
+    "model": "lightgbm_class_weight",
+    "precision_at_top_20_percent": 0.1811965811965812,
+    "recall_at_top_20_percent": 0.2217573221757322,
+    "roc_auc": 0.517531945940669,
+    "top_fraction": 0.2
+  },
+  "model_artifact": "churn_model_day04.joblib",
+  "numeric_columns": [
+    "age",
+    "client_tenure_days",
+    "initial_margin_dep",
+    "rm_assigned_flag",
+    "inactive_30d_flag",
+    "inactive_60d_flag",
+    "inactive_90d_flag",
+    "trade_count_365d",
+    "days_since_last_trade",
+    "avg_inter_trade_gap_days",
+    "max_inter_trade_gap_days",
+    "rolling_turnover_30d_inr",
+    "turnover_90d_inr",
+    "brokerage_90d_inr",
+    "turnover_365d_inr",
+    "brokerage_365d_inr",
+    "current_month_trade_count",
+    "previous_month_trade_count",
+    "mom_order_velocity_change_pct",
+    "fno_trade_count_90d",
+    "fno_realized_pnl_90d_inr",
+    "fno_loss_trade_count_90d",
+    "fno_loss_weeks_90d",
+    "fno_loss_to_deposit_pct_90d",
+    "margin_shortfall_count_90d",
+    "holdings_count",
+    "portfolio_invested_value_inr",
+    "portfolio_current_value_inr",
+    "portfolio_unrealized_pnl_pct",
+    "open_ticket_count_90d",
+    "escalated_ticket_count_90d",
+    "recency_quintile",
+    "frequency_quintile",
+    "monetary_quintile"
+  ],
+  "observation_cutoff": "2026-10-31 23:59:59",
+  "project": "FinPulse AI synthetic broking churn benchmark",
+  "random_seed": 42,
+  "rfm_quintile_policy": "Day 3 population NTILE columns are recalculated inside each model pipeline from the fit cohort's raw recency, frequency, and brokerage values.",
+  "roadmap_gates": {
+    "lightgbm_average_precision_pr_auc_gt_0_72": false,
+    "lightgbm_lift_at_top_20_percent_gt_3_0": false
+  },
+  "selected_lightgbm_model": "lightgbm_class_weight",
+  "selected_model": "xgboost_scale_pos_weight",
+  "selected_model_test_metrics": {
+    "average_precision_pr_auc": 0.20742577020194725,
+    "clients_reviewed": 585,
+    "lift_at_top_20_percent": 1.2848514107928333,
+    "model": "xgboost_scale_pos_weight",
+    "precision_at_top_20_percent": 0.21025641025641026,
+    "recall_at_top_20_percent": 0.25732217573221755,
+    "roc_auc": 0.5493892549286922,
+    "top_fraction": 0.2
+  },
+  "split_limitation": "This is an out-of-time account-acquisition cohort proxy. Repeated monthly T0 snapshots are required for a true temporal outcome-period backtest.",
+  "split_method": "Chronological signup-date cohorts; all labels share one fixed T0.",
+  "target": "is_churned_30d",
+  "target_definition": "No qualifying execution in the 30-day forward label window.",
+  "test_metrics": [
+    {
+      "average_precision_pr_auc": 0.2053325892656791,
+      "clients_reviewed": 585,
+      "lift_at_top_20_percent": 1.3057433036512534,
+      "model": "logistic_regression_weighted",
+      "precision_at_top_20_percent": 0.21367521367521367,
+      "recall_at_top_20_percent": 0.2615062761506276,
+      "roc_auc": 0.5482952745184345,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.17809194224148195,
+      "clients_reviewed": 585,
+      "lift_at_top_20_percent": 1.107270321496263,
+      "model": "lightgbm_class_weight",
+      "precision_at_top_20_percent": 0.1811965811965812,
+      "recall_at_top_20_percent": 0.2217573221757322,
+      "roc_auc": 0.517531945940669,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.17527021264041534,
+      "clients_reviewed": 585,
+      "lift_at_top_20_percent": 1.1177162679254729,
+      "model": "lightgbm_smote_nc",
+      "precision_at_top_20_percent": 0.1829059829059829,
+      "recall_at_top_20_percent": 0.22384937238493724,
+      "roc_auc": 0.5243955490625594,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.20742577020194725,
+      "clients_reviewed": 585,
+      "lift_at_top_20_percent": 1.2848514107928333,
+      "model": "xgboost_scale_pos_weight",
+      "precision_at_top_20_percent": 0.21025641025641026,
+      "recall_at_top_20_percent": 0.25732217573221755,
+      "roc_auc": 0.5493892549286922,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.17781001986994616,
+      "clients_reviewed": 585,
+      "lift_at_top_20_percent": 1.159500053642313,
+      "model": "xgboost_smote_nc",
+      "precision_at_top_20_percent": 0.18974358974358974,
+      "recall_at_top_20_percent": 0.23221757322175732,
+      "roc_auc": 0.5355477266616085,
+      "top_fraction": 0.2
+    }
+  ],
+  "top_k_fraction": 0.2,
+  "training_positive_weight": 5.18724400234055,
+  "validation_metrics": [
+    {
+      "average_precision_pr_auc": 0.222562499283644,
+      "clients_reviewed": 301,
+      "lift_at_top_20_percent": 1.4940239043824701,
+      "model": "logistic_regression_weighted",
+      "precision_at_top_20_percent": 0.24916943521594684,
+      "recall_at_top_20_percent": 0.29880478087649404,
+      "roc_auc": 0.5620579881431214,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.19221446931178754,
+      "clients_reviewed": 301,
+      "lift_at_top_20_percent": 1.1952191235059761,
+      "model": "xgboost_scale_pos_weight",
+      "precision_at_top_20_percent": 0.19933554817275748,
+      "recall_at_top_20_percent": 0.23904382470119523,
+      "roc_auc": 0.5206256314455099,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.18422877554609968,
+      "clients_reviewed": 301,
+      "lift_at_top_20_percent": 1.0956175298804782,
+      "model": "lightgbm_class_weight",
+      "precision_at_top_20_percent": 0.18272425249169436,
+      "recall_at_top_20_percent": 0.21912350597609562,
+      "roc_auc": 0.5101634927594247,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.18223635062618396,
+      "clients_reviewed": 301,
+      "lift_at_top_20_percent": 1.0956175298804782,
+      "model": "xgboost_smote_nc",
+      "precision_at_top_20_percent": 0.18272425249169436,
+      "recall_at_top_20_percent": 0.21912350597609562,
+      "roc_auc": 0.5067131791812018,
+      "top_fraction": 0.2
+    },
+    {
+      "average_precision_pr_auc": 0.1675545282165181,
+      "clients_reviewed": 301,
+      "lift_at_top_20_percent": 1.0159362549800797,
+      "model": "lightgbm_smote_nc",
+      "precision_at_top_20_percent": 0.16943521594684385,
+      "recall_at_top_20_percent": 0.20318725099601595,
+      "roc_auc": 0.4946656754163569,
+      "top_fraction": 0.2
+    }
+  ],
+  "validation_model_selection": "Highest validation average precision among LightGBM and XGBoost candidates.",
+  "versions": {
+    "lightgbm": "4.7.0",
+    "pandas": "2.3.3",
+    "python": "3.10.11",
+    "scikit_learn": "1.7.2",
+    "xgboost": "3.2.0"
+  }
+}
