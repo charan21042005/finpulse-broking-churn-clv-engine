@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Day_3_38_Feature_ABT-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 3 38-feature ABT" />
+  <img src="https://img.shields.io/badge/Project-Day_4_Churn_Benchmark-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 4 churn benchmark" />
   <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=for-the-badge&logo=duckdb&logoColor=white" alt="Data target: 100K plus rows" />
   <br />
   <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL first feature store" />
@@ -135,8 +135,8 @@ Each working area has a focused README with its purpose, contents, conventions, 
 
 | Sprint | Days | Deliverables | Status |
 | :---: | :---: | :--- | :---: |
-| **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | ✅ Day 1 schema verified |
-| **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | 📅 Planned |
+| **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | Days 1–3 complete |
+| **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | Day 4 benchmark built; Days 5–6 planned |
 | **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | 📅 Planned |
 | **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | 📅 Planned |
 

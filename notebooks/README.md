@@ -24,7 +24,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | :--- | :--- | :---: |
 | [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Student-style generation walkthrough, table quality checks, 25 EDA panels, Pandera contracts, and DuckDB audits | **Day 2 complete** |
 | [`02_sql_feature_engineering_eda.ipynb`](./02_sql_feature_engineering_eda.ipynb) | Student-style SQL CTE/window walkthrough, 38-feature ABT verification, RFM, and visual EDA | **Day 3 complete** |
-| `03_churn_modeling_and_clv.ipynb` | Temporal model evaluation, calibration, and brokerage CLV | Planned |
+| [`03_churn_modeling_and_clv.ipynb`](./03_churn_modeling_and_clv.ipynb) | Student-style supervised churn benchmark, chronological cohorts, class imbalance, PR metrics, and feature importance | **Day 4 benchmark complete; roadmap gates unmet** |
 | `04_gmm_personas_and_shap_xai.ipynb` | Persona clustering, SHAP, and action policy | Planned |
 
 ## ✍️ Notebook Conventions
@@ -42,6 +42,10 @@ The executed generation workflow produced 15,000 clients, 30,000 holdings, 93,77
 ## Day 3 result
 
 DuckDB now materializes `client_features_abt` with one row per 15,000 clients, 38 model features, and the separate forward label. The executed notebook verified zero NULL feature rows, exact 1–5 RFM score bounds, no point-in-time violations, and zero label mismatches.
+
+## Day 4 result
+
+The workflow compares logistic regression, LightGBM, and XGBoost using class weights or training-fold SMOTENC. The selected boosted model reached 0.2074 test average precision and 1.285x top-20% lift; the specified LightGBM thresholds were not met. Split boundaries and measured metrics are recorded in `models/artifacts/day04_churn_benchmark_metrics.json`; the notebook and action log explain the results and single-snapshot temporal limitation.
 
 ---
 
