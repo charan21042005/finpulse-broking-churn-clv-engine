@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="112" viewBox="0 0 1200 112" role="img" aria-labelledby="title desc">
+  <title id="title">FinPulse AI footer</title>
+  <desc id="desc">SQL analytics, applied machine learning, and explainable retention intelligence</desc>
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0e7490"/>
+      <stop offset=".5" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="112" rx="18" fill="#0b1220"/>
+  <rect x="0" y="0" width="1200" height="5" rx="3" fill="url(#bar)"/>
+  <text x="600" y="52" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="700">FINPULSE AI · RETAIL BROKING RETENTION &amp; REVENUE INTELLIGENCE</text>
+  <text x="600" y="82" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI,Arial,sans-serif" font-size="14">DuckDB · SQL Features · Churn · Brokerage CLV · Explainable AI</text>
+</svg>

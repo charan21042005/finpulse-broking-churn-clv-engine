@@ -10,12 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Day_1_Scaffold-0284C7?style=flat-square&logo=checkbox&logoColor=white" alt="Project stage" />
-  <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=flat-square&logo=duckdb&logoColor=white" alt="Data target" />
-  <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=flat-square&logo=postgresql&logoColor=white" alt="SQL first" />
-  <img src="https://img.shields.io/badge/Excel-Excluded-DC2626?style=flat-square" alt="Excel excluded" />
-  <img src="https://img.shields.io/badge/Power_BI-Excluded-DC2626?style=flat-square" alt="Power BI excluded" />
-  <img src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square&logo=git&logoColor=white" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Project-Day_1_Scaffold-0284C7?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 1 scaffold" />
+  <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=for-the-badge&logo=duckdb&logoColor=white" alt="Data target: 100K plus rows" />
+  <br />
+  <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL first feature store" />
+  <img src="https://img.shields.io/badge/License-MIT-64748B?style=for-the-badge&logo=git&logoColor=white" alt="MIT License" />
   <br />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/DuckDB-1.1%2B-FFF000?style=for-the-badge&logo=duckdb&logoColor=black" alt="DuckDB" />
@@ -99,6 +98,7 @@ The observation cutoff is **T0 = 2026-10-31 23:59:59**. SQL features use observa
 
 ```text
 finpulse-broking-churn-clv-engine/
+├── assets/                       # Native SVG banner and footer artwork
 ├── docs/                         # Archived SRS and 12-day roadmap
 ├── data/
 │   ├── raw/                       # Generated Parquet/CSV snapshots
@@ -112,8 +112,23 @@ finpulse-broking-churn-clv-engine/
 │   └── ui/                        # Streamlit portal and pages
 ├── tests/                         # SQL, leakage, ML, and API checks
 ├── requirements.txt
+├── Makefile
 └── README.md
 ```
+
+### 📖 Folder Guides
+
+Each working area has a focused README with its purpose, contents, conventions, and planned workflow:
+
+| Area | Guide |
+| :--- | :--- |
+| Visual identity | [assets](assets/README.md) |
+| Specifications | [docs](docs/README.md) |
+| Data snapshots and warehouse | [data](data/README.md) · [raw](data/raw/README.md) · [warehouse](data/warehouse/README.md) |
+| Analysis and artifacts | [notebooks](notebooks/README.md) · [models](models/README.md) |
+| Application source | [src](src/README.md) · [SQL](src/sql/README.md) · [API](src/api/README.md) |
+| User interface | [UI](src/ui/README.md) · [pages](src/ui/pages/README.md) |
+| Quality checks | [tests](tests/README.md) |
 
 ### Implementation Roadmap
 
@@ -189,7 +204,6 @@ Primary and foreign keys preserve entity relationships. Domain checks validate c
 
 - All records are synthetic and intended for learning and demonstration.
 - No live NSE/BSE feed, real customer PII, or production Choice Equity Broking data is included.
-- No spreadsheet-based analytics or Power BI is part of this project.
 - Predictions support prioritization and human review; they are not financial advice or automated trading instructions.
 - External SMS, WhatsApp, email dispatch, and production exchange integrations are out of scope.
 
@@ -203,9 +217,6 @@ This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for d
 
 <div align="center">
 
-<p align="center">
-  <strong>FinPulse AI · Retail Broking Retention & Revenue Intelligence</strong><br>
-  <em>SQL Analytics · Applied Machine Learning · Explainable AI</em>
-</p>
+<img src="assets/footer.svg" alt="FinPulse AI footer" width="100%" />
 
 </div>

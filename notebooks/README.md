@@ -1,0 +1,40 @@
+<div align="center">
+
+<p align="center"><img src="../assets/banner.svg" alt="FinPulse AI" width="100%" /></p>
+
+# 📓 FinPulse AI Data Science Notebooks
+
+<p>
+  <img src="https://img.shields.io/badge/Format-Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white" alt="Jupyter notebooks" />
+  <img src="https://img.shields.io/badge/Style-Step_by_Step-2563EB?style=flat-square" alt="Step by step" />
+  <img src="https://img.shields.io/badge/Visuals-Matplotlib_%2B_Seaborn-0891B2?style=flat-square" alt="Matplotlib and Seaborn" />
+</p>
+
+---
+
+</div>
+
+## 📌 Purpose
+
+This folder will hold the end-to-end visual data science and machine learning walkthroughs. Notebooks are the primary interface for data generation, exploratory analysis, feature validation, model comparison, CLV, segmentation, and explainability.
+
+## 🗂️ Planned Notebook Sequence
+
+| Notebook | Workflow | Stage |
+| :--- | :--- | :---: |
+| `01_data_generation_and_eda.ipynb` | Synthetic dataset, quality checks, and visual EDA | Planned |
+| `02_sql_feature_engineering_eda.ipynb` | DuckDB SQL feature checks and behavioral visuals | Planned |
+| `03_churn_modeling_and_clv.ipynb` | Temporal model evaluation, calibration, and brokerage CLV | Planned |
+| `04_gmm_personas_and_shap_xai.ipynb` | Persona clustering, SHAP, and action policy | Planned |
+
+## ✍️ Notebook Conventions
+
+- Follow the `INT234` reference style: numbered steps, plain readable code, and short explanations between analysis blocks.
+- Show intermediate checks such as shape, sample rows, data types, and missing values.
+- Use clear labeled Matplotlib, Seaborn, and Plotly visuals to explain findings.
+- Fix and report random seeds; avoid duplicating reusable serving logic from `src/`.
+- Do not calculate SQL-owned temporal features in Python.
+
+---
+
+<div align="center"><img src="../assets/footer.svg" alt="FinPulse AI footer" width="100%" /></div>
