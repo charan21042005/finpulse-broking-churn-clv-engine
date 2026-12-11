@@ -41,6 +41,10 @@
 6. [Behavioral signals and churn label](#6-behavioral-signals-and-churn-label)
 7. [Mermaid architecture and timeline](#7-mermaid-architecture-and-timeline)
 8. [Notebook walkthrough](#8-notebook-walkthrough)
+   - [Python objects and code reading](#81-a-beginners-map-of-the-python-objects)
+   - [Vectorized sampling](#83-why-vectorized-sampling-is-used)
+   - [Probability calibration](#85-understanding-the-probability-calibration-loop)
+   - [Database types and SQL joins](#88-database-and-data-type-fundamentals)
 9. [Validation and measured evidence](#9-validation-and-measured-evidence)
 10. [Commands to reproduce the build](#10-commands-to-reproduce-the-build)
 11. [Troubleshooting and operating notes](#11-troubleshooting-and-operating-notes)
@@ -315,6 +319,8 @@ flowchart TD
 
 Open [`notebooks/01_data_generation_and_eda.ipynb`](../../../notebooks/01_data_generation_and_eda.ipynb) from the repository root. The cells are numbered in order and include explanatory Markdown around the code.
 
+The code now includes section comments and inline explanations near the key operations. Across its 11 code cells, the notebook has **138 comment lines** explaining purpose and important transformations. These comments explain why a statement exists and how its result is used; they are designed to be read together with the beginner notes below, rather than turning each punctuation mark into noise.
+
 | Notebook step | What happens | Beginner concept |
 | :--- | :--- | :--- |
 | 1 | Imports libraries and configures a seeded generator and plot theme | A seed makes a pseudo-random build repeatable |
@@ -339,6 +345,180 @@ Pandera checks the DataFrame contract before data is loaded. SQL verifies that i
 Parquet is a portable analytical file snapshot. DuckDB provides relational tables and SQL constraints/indexes for the next workflow. Both are generated locally and ignored by Git. The notebook and SQL DDL are the reproducible, version-controlled recipe.
 
 ---
+
+### 8.1 A beginner’s map of the Python objects
+
+The notebook uses a few recurring Python shapes. Once these are familiar, most of the code reads as transformations from one shape to another:
+
+| Object | Example variable | Plain-language meaning |
+| :--- | :--- | :--- |
+| Integer | `N_CLIENTS`, `future_n` | A whole-number count, such as the number of clients or generated rows. |
+| Float | `TARGET_CHURN`, `intercept` | A number that can contain a decimal point, such as a rate or model coefficient. |
+| String | `client_id`, `segment` | Text values such as `FP000001` or `FNO_INDEX`. |
+| NumPy array | `client_ids`, `archetypes`, `initial_margin` | A compact ordered collection; all items can be sampled or transformed together. |
+| Boolean array | `resolved`, `reserved_weeks`, `mask` | A collection of `True`/`False` answers, often used to select rows. |
+| pandas Series | `archetype`, `portfolio` | One labeled column of values, with an index that can identify its rows. |
+| pandas DataFrame | `users`, `trades`, `tickets` | A labeled table with rows and columns, similar to a spreadsheet or SQL table. |
+| DuckDB connection | `con` | A Python handle through which SQL statements are sent to the local database. |
+
+The variable names are intentionally close to the business concepts. When debugging, print a shape (`frame.shape`), a few rows (`frame.head()`), and types (`frame.dtypes`) before assuming the object contains what you expect.
+
+### 8.2 Reading the code from top to bottom
+
+The notebook uses numbered steps. Each code cell now starts with a comment describing its job; detailed teaching text between cells explains the business decision behind that job. Read a cell in this order: comments, inputs, transformation, result. The table below translates key expressions into everyday language.
+
+| Expression | What it does | Small mental example |
+| :--- | :--- | :--- |
+| `np.random.default_rng(SEED)` | Starts a deterministic sequence of pseudo-random draws | Same seed and same draw order produce the same generated values. |
+| `rng.choice(values, n, p=weights)` | Selects `n` values using the supplied probabilities | If NSE has weight `.82`, it is selected more often than BSE at `.18`. |
+| `np.where(condition, A, B)` | Chooses A where a condition is true and B otherwise | Higher income band → larger chance of an RM assignment. |
+| `np.select(conditions, choices, default=...)` | Applies the first matching rule from several conditions | F&O archetypes map to `Equity_FnO`; SIP maps to full-suite MF. |
+| `np.clip(x, low, high)` | Caps values to a permitted interval | Age draws below 18 become 18; draws above 75 become 75. |
+| `np.repeat(client_ids, 2)` | Repeats each identifier two times | `A, B` becomes `A, A, B, B`, giving two holdings per client. |
+| `np.isin(x, categories)` | Returns true for values matching a set of categories | It identifies rows whose segment is one of the two F&O types. |
+| `frame.loc[mask, column] = value` | Updates selected rows and a named column | Change only selected baseline F&O rows to the reserved segment. |
+| `pd.concat([a, b], ignore_index=True)` | Stacks tables with matching columns vertically | Baseline trades followed by event trades form one ledger. |
+| `groupby(...).size()` | Counts rows in each group | Count tickets per client or executions per month. |
+| `groupby(...).sum()` | Adds numeric values within each group | Compute a client’s value across multiple holdings. |
+| `reindex(client_ids, fill_value=0)` | Aligns a grouped result to every client and fills missing groups | Clients with no unresolved ticket receive a count of zero. |
+| `.astype(int)` | Converts a boolean or numeric array to integer form | `True/False` becomes `1/0` for a simple model feature. |
+| `.mean()` on a 0/1 column | Calculates the fraction of ones | The mean of the churn column is the churn rate. |
+
+### 8.3 Why vectorized sampling is used
+
+A Python loop can create rows one at a time, but a loop for every one of 100,000 records is harder to follow and often slower. NumPy can draw a whole array at once. For example, `rng.integers(0, 365, N_BASE_TRADES)` returns 65,000 day offsets in one call. The resulting array has one value per baseline execution.
+
+Some loops remain because the generation rule is naturally grouped: each archetype needs a different distribution, and each planted loss client needs three weekly events. The outer loop only walks a few profile groups or risk clients; the large ordinary population is sampled in arrays. This balance keeps the logic understandable without pretending every operation is purely vectorized.
+
+### 8.4 Understanding the row-generation function
+
+`make_trade_frame(...)` is a helper function. A helper packages repeated work behind a name so the same trade-column logic is not copied into the baseline, loss-event, margin-event, and forward-event sections.
+
+| Parameter | Purpose |
+| :--- | :--- |
+| `client_idx` | Integer positions into the client array; the function turns these into client IDs. |
+| `timestamps` | The event time for each execution. |
+| `segments` | The segment category used to choose F&O/equity behavior. |
+| `pnl=None` | If a caller supplies no P&L, the helper samples it; structured events supply explicit P&L. |
+| `shortfall=None` | If no event flags are supplied, every row defaults to no shortfall. |
+| `prefix="H"` | A short identifier prefix differentiates historical, loss, margin, and future generated IDs. |
+
+Inside the function, `n = len(client_idx)` becomes the expected row count for the other arrays. `np.isin(segments, [...])` identifies F&O rows. Turnover uses a log-normal draw so it stays positive and can have a long upper tail. Brokerage is assigned conditionally: the F&O branch gets the exercise’s flat ₹20 amount and the equity branch gets a percentage with a cap. Finally, `pd.DataFrame({...})` aligns every same-length array under the schema’s column names.
+
+When adding a new trade field, update the helper, the Pandera schema, the SQL table, and any data dictionary together. Otherwise a DataFrame column may not fit the database table, or a new field may enter storage without being validated.
+
+### 8.5 Understanding the probability calibration loop
+
+The helper `sigmoid(x)` is the logistic function. Its output is always between 0 and 1, which allows a score to be read as a probability. A positive coefficient increases the score and therefore raises the probability; a negative coefficient lowers it.
+
+The notebook does not tune every coefficient. It holds the teaching signals constant and searches for one intercept. In each of 60 iterations:
+
+1. Take the midpoint of a low and high intercept bound.
+2. Add the midpoint to every client’s signal score.
+3. Convert each score to a probability and calculate the population average.
+4. If the average exceeds 16%, move the high bound down; otherwise move the low bound up.
+5. Repeat with a narrower interval.
+
+This is binary search over a monotone function: raising a common intercept raises every client’s probability. The final expected mean is close to 16%, but the random 0/1 draw can land above or below that mean. Also, changing category proportions or signal coefficients changes the intercept found by the search.
+
+For the combined three-week-loss and shortfall terms, the score contribution is `0.60 + 0.30 + 0.60 = 1.50`. Odds are `p/(1-p)`. Adding 1.50 to a log-odds score multiplies odds by `exp(1.50) ≈ 4.48`. This comparison holds the unresolved-ticket and archetype terms constant. It describes a designed simulation rule, not a causal estimate from customers.
+
+### 8.6 Reading a Pandera schema
+
+Pandera’s `DataFrameSchema` maps column names to `Column` rules. `unique=True` requires values not to repeat in that column. `nullable=False` rejects missing values. `Check.isin([...])` restricts a category to known labels. `Check.ge(0)` means values must be greater than or equal to zero. `Check.in_range(18, 100)` bounds a numeric value. `strict=True` rejects columns that are not declared, which helps catch accidental extras and misspelled names.
+
+`coerce=True` permits Pandera to convert a compatible value into the declared type before checking. Coercion is convenient for generated values, but it should not be used to disguise a semantic problem. For example, a text string containing an invalid amount should be fixed at its source, not repeatedly cast and ignored.
+
+The SQL schema adds checks at persistence time. One subtle difference: table-level relationships such as “every ticket client is in users” need a cross-table check, so the notebook uses set comparisons in Python and `LEFT JOIN` counts in SQL. A DataFrame column rule on the ticket table alone cannot establish the parent table contains the key.
+
+### 8.7 Reading the plots as questions
+
+Each visualization should answer one question, not just decorate the notebook:
+
+1. **Archetype count chart:** Did all planned behavior profiles receive clients? Are their proportions plausible for this synthetic setup?
+2. **Churn-by-archetype chart:** Does the sampled label vary by profile, and how does it compare with the 16% target line?
+3. **Risk-combination chart:** Does the relationship encoded by the generator appear in the observed 0/1 outcomes?
+4. **Monthly segment area chart:** Are there rows in the historical months and in the November forward month? Is one segment unexpectedly absent?
+5. **Ticket-state chart:** Are both open and resolved tickets represented across issue types?
+6. **Portfolio histogram:** Is the right-skew visible, and does the log scale make lower and higher synthetic balances readable together?
+
+The average of a binary label is a percentage only when interpreted as a fraction. Multiply by 100 for a percent display. A count chart and a rate chart answer different questions: a large segment can have a low rate while a small segment has a high rate.
+
+### 8.8 Database and data-type fundamentals
+
+The SQL schema uses several types because data has different meanings:
+
+| Type | Meaning | Why it is used here |
+| :--- | :--- | :--- |
+| `VARCHAR(n)` | Text with a maximum declared length | Client IDs, channel names, and categories are textual identifiers. |
+| `INTEGER` | Whole-number value | Age, label, or a 0/1 event flag. |
+| `BOOLEAN` | True or false | A clear two-state field such as `resolved_flag`. |
+| `DATE` | Calendar day without a time | Signup and snapshot dates. |
+| `TIMESTAMP` | Date and time | Trades and support events must be ordered precisely. |
+| `DECIMAL(p, s)` | Exact decimal value with precision and scale | INR values are represented to two decimal places in the database. |
+
+For financial amounts, binary floating point can create tiny representation errors because many decimal fractions cannot be represented exactly in base 2. The schema therefore declares money columns as `DECIMAL`; NumPy/pandas use floating-point values during synthetic sampling and DuckDB converts them when inserting. If this were an accounting ledger, integer paise or carefully controlled decimal arithmetic would be preferable. This analytics exercise is not a settled cash ledger.
+
+`NOT NULL` means a value is required. A `CHECK` is a rule that every inserted row must satisfy. A `DEFAULT` supplies a value when an insert omits that column. `CREATE TABLE IF NOT EXISTS` makes initial setup repeatable by name, but it does **not** migrate an old table to a changed definition. That is why the notebook only replaces an empty database and asks for a deliberate migration or backup when rows exist.
+
+### 8.9 A tiny join example
+
+The user table contains client attributes; trades contain repeated events. A join attaches a profile to its trades:
+
+```sql
+SELECT
+    u.client_id,
+    u.kyc_segment,
+    t.segment,
+    t.realized_pnl_inr
+FROM users AS u
+JOIN trades_fno_equity AS t
+    ON t.client_id = u.client_id
+WHERE t.trade_timestamp <= TIMESTAMP '2026-10-31 23:59:59'
+LIMIT 5;
+```
+
+Read it in this order: `FROM` names the left-side client table; `JOIN` adds execution rows; `ON` says which key connects the rows; `WHERE` filters to the information available by T0; `LIMIT` keeps the learning example short. One client can match many trades, so the result contains one row per matching execution, not one row per client.
+
+To restore one row per client, aggregate the trade events first:
+
+```sql
+SELECT
+    client_id,
+    COUNT(*) AS execution_count,
+    SUM(brokerage_inr) AS brokerage_inr,
+    SUM(realized_pnl_inr) AS realized_pnl_inr
+FROM trades_fno_equity
+WHERE trade_timestamp <= TIMESTAMP '2026-10-31 23:59:59'
+GROUP BY client_id;
+```
+
+`GROUP BY client_id` creates one output group per client. `COUNT(*)` counts rows in that group; `SUM(...)` totals the requested numeric column. The `WHERE` filter must appear before aggregation so forward-window events do not leak into historical features.
+
+### 8.10 Why a time cutoff must be exact
+
+The cutoff is not just a date label: it is an exact timestamp. `2026-10-31` in a timestamp comparison can be interpreted as midnight at the beginning of October 31, excluding trades later that day. This project specifies `2026-10-31 23:59:59`, allowing all rows through the final second. The forward interval begins at `2026-11-01 00:00:00`, so there is no overlap or gap between historical observations and labels.
+
+When using timezone-aware production data, a timestamp also needs a timezone convention. This synthetic dataset uses naive timestamps with an agreed project-local convention. Never silently mix UTC with exchange-local time: a trade near midnight can land on the wrong reporting day or in the wrong feature window.
+
+### 8.11 Null values are information
+
+`NULL` does not mean numeric zero. It means the value is missing or not applicable. An unresolved ticket has no completed resolution duration, so `resolution_hours = NULL` is semantically correct; assigning zero would falsely claim it was resolved instantly. Similarly, CSAT is absent when no survey response exists. SQL comparisons with `NULL` use three-valued logic (true, false, unknown), so use `IS NULL` and `IS NOT NULL` rather than `= NULL`.
+
+In pandas, a nullable numeric field may appear as `NaN`; when written to DuckDB it becomes SQL `NULL`. Pandera’s nullable-column setting allows that missing value, while the row-level state assertions make sure nullability follows the ticket’s resolution state.
+
+### 8.12 Data-quality layers and when to use them
+
+| Layer | Example check | Failure caught |
+| :--- | :--- | :--- |
+| Generator assertion | Every holding snapshot equals T0 | Incorrect date logic while assembling rows |
+| Pandera schema | Every `segment` belongs to its allowed category list | Typo or unexpected category before storage |
+| SQL constraint | A child `client_id` references an existing user | Broken relationship at insert time |
+| Warehouse audit query | Count child rows with no matching parent | Cross-table quality after data has been stored |
+| Label consistency query | Compare label against forward trade existence | Misaligned churn definition or bad date boundary |
+| Plot | Inspect monthly rows and category composition | Unexpected shape or distribution not captured by a simple schema |
+
+No one check proves the dataset is realistic. Together, the checks show that it is internally consistent with the documented synthetic rules.
 
 ## 9. Validation and measured evidence
 
@@ -518,6 +698,8 @@ Use CTEs to keep steps readable, aggregate each child table to one row per clien
 
 - [`notebooks/01_data_generation_and_eda.ipynb`](../../../notebooks/01_data_generation_and_eda.ipynb) — reproducible generation, plotting, validation, and DuckDB audit.
 - [`src/sql/01_schema.sql`](../../../src/sql/01_schema.sql) — explicit support resolution status and null rules.
+- [`src/config.py`](../../../src/config.py) — commented shared project paths, cutoff values, and random seed.
+- [`requirements.txt`](../../../requirements.txt) and [`Makefile`](../../../Makefile) — commented dependency roles and setup targets.
 - [`data/raw/README.md`](../../../data/raw/README.md) — snapshot layout and handling.
 - [`data/warehouse/README.md`](../../../data/warehouse/README.md) — generated warehouse and temporal contract.
 - [`notebooks/README.md`](../../../notebooks/README.md) — notebook index and Day 2 status.
