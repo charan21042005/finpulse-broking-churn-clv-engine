@@ -22,7 +22,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 
 | Notebook | Workflow | Stage |
 | :--- | :--- | :---: |
-| [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Seeded synthetic broking records, Pandera checks, DuckDB audits, and visual EDA | **Day 2 complete** |
+| [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Student-style generation walkthrough, table quality checks, 25 EDA panels, Pandera contracts, and DuckDB audits | **Day 2 complete** |
 | `02_sql_feature_engineering_eda.ipynb` | DuckDB SQL feature checks and behavioral visuals | Planned |
 | `03_churn_modeling_and_clv.ipynb` | Temporal model evaluation, calibration, and brokerage CLV | Planned |
 | `04_gmm_personas_and_shap_xai.ipynb` | Persona clustering, SHAP, and action policy | Planned |

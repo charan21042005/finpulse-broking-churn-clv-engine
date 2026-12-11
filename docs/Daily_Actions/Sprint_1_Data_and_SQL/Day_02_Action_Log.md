@@ -319,22 +319,25 @@ flowchart TD
 
 Open [`notebooks/01_data_generation_and_eda.ipynb`](../../../notebooks/01_data_generation_and_eda.ipynb) from the repository root. The cells are numbered in order and include explanatory Markdown around the code.
 
-The code now includes section comments and inline explanations near the key operations. Across its 11 code cells, the notebook has **138 comment lines** explaining purpose and important transformations. These comments explain why a statement exists and how its result is used; they are designed to be read together with the beginner notes below, rather than turning each punctuation mark into noise.
+The code now includes section comments and inline explanations near the key operations. The notebook has **47 cells, including 19 code cells**, with numbered steps and Markdown explanations between analysis blocks. Across the code cells, **136 comment lines** explain purpose and important transformations. The EDA code cells use concise `Step 9.1`, `Step 10.1`, and similar headings, following the user's classroom notebook style.
 
 | Notebook step | What happens | Beginner concept |
 | :--- | :--- | :--- |
-| 1 | Imports libraries and configures a seeded generator and plot theme | A seed makes a pseudo-random build repeatable |
-| 2 | Sets project paths, population sizes, T0, and label dates | Constants make assumptions visible in one place |
-| 3 | Explains entities, trade segments, holdings, and tickets | Domain definitions must precede feature definitions |
-| 4 | Samples client categories and latent controls | Vectorized sampling creates many observations efficiently |
-| 5 | Generates baseline and structured event executions | A behavioral pattern must be represented in source events |
-| 6 | Generates support tickets and computes churn probabilities | Correlation can be encoded with explicit, inspectable rules |
-| 7 | Adds forward executions and holdings; assembles users | Future outcome and historical features need separate dates |
-| 8 | Runs four Pandera schemas and client-key checks | Validate before loading to catch errors near their source |
-| 9 | Visualizes archetypes, label rates, signals, tickets, and portfolios | EDA reveals both distributions and odd generator behavior |
-| 10 | Saves Parquet and recreates only an empty warehouse | Generated files and versioned schema have different roles |
-| 11 | Audits counts, orphans, the label, and the churn rate | SQL checks the persisted facts, not just in-memory frames |
-| 12 | Records limits and the Day 3 handoff | A synthetic demonstration has a defined scope |
+| 1 | Imports libraries and fixes the random seed | A seed makes pseudo-random sampling repeatable |
+| 2 | Sets paths, population sizes, T0, and label dates | Keep assumptions visible and use one cutoff consistently |
+| 3 | Explains entities, then samples client profile attributes | Define the business concepts before generating fields |
+| 4 | Generates historical executions and structured events | Behavioral patterns must exist in observable source rows |
+| 5 | Generates support tickets and samples churn probabilities | State the synthetic causal assumptions explicitly |
+| 6 | Adds forward trades and portfolio holdings | Keep future outcomes separate from historical features |
+| 7 | Runs four Pandera schemas and client-key checks | Validate before saving, close to the source of errors |
+| 8 | Reviews shapes, samples, types, missingness, and IDs | Check the tables before interpreting plots |
+| 9 | Explores labels, client cohorts, and archetypes | Counts and rates answer different questions |
+| 10 | Explores trade segments, time, and P&L | Match a chart to the shape of the question |
+| 11 | Explores asset classes and client portfolio values | Aggregate holdings to client grain before comparing |
+| 12 | Explores ticket state and resolved-ticket duration | Missing duration on open work is meaningful |
+| 13 | Compares risk signals, correlations, and RFM-style history | Correlation and synthetic patterns are descriptive |
+| 14 | Saves Parquet and loads the empty DuckDB warehouse | Keep generated snapshots and schema source separate |
+| 15 | Audits row counts, foreign keys, and label agreement | Verify persisted facts with SQL |
 
 ### Why use both Pandera and SQL checks?
 
@@ -552,7 +555,11 @@ The checks are assertions in the notebook. If one fails, the workflow stops rath
 
 ### 9.3 Visual EDA
 
-The first figure compares segment counts and sampled inactivity across archetypes. The next chart groups the label by loss streak, shortfall, and open-ticket combinations. Further charts show monthly trade segment counts, ticket state by issue, and the portfolio-value distribution on a logarithmic axis. A log scale is useful because monetary account values are right-skewed: a few high values can make a linear histogram hide most clients in the first bin.
+The notebook now follows a numbered, first-person classroom flow with **47 cells and 19 code cells**. Its exploratory sections include table previews and quality checks, label count and donut charts, archetype counts and outcome rates, age distributions, city/acquisition/income cohorts, segment and exchange counts, monthly trade volume, weekday/hour heatmap, P&L and brokerage views, asset mix and invested/current scatter plots, client portfolio distributions, ticket state and resolution-time charts, a risk-combination heatmap, numeric correlations, and historical recency/frequency/brokerage views. Together these sections contain **25 plotted panels**.
+
+Each chart section explains why I chose that chart and what to look for, following the user’s CodeAlpha and INT234 notebook conventions. Titles, axis labels, percentage annotations, mean/median lines, reference lines, readable category colors, and log scales are used where they help interpret the data. The RFM scatter adds one only for its log-scale display so clients with zero historical trades or brokerage are not silently dropped; the underlying table values remain zero.
+
+These charts should be interpreted as **generator diagnostics**. Since the rules intentionally plant the relationships, a visible relationship confirms that the pipeline generated the designed pattern; it does not establish that the relationship holds for real clients.
 
 These charts should be interpreted as **generator diagnostics**. Since the rules intentionally plant the relationships, a visible relationship confirms that the pipeline generated the designed pattern; it does not establish that the relationship holds for real clients.
 
