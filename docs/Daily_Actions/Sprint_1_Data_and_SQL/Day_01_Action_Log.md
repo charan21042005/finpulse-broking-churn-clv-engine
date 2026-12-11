@@ -876,7 +876,11 @@ Day 2 will create synthetic data that satisfies the Day 1 schema:
 7. Use notebook cells to show dataset shape, examples, quality checks, and clear EDA visuals in the `INT234` step-by-step style.
 8. Load the validated records into the local DuckDB warehouse and record actual row counts and label prevalence.
 
-The next daily log will be written when that build begins.
+Day 2 is now complete. See the [Day 2 action log](./Day_02_Action_Log.md) for the generated dataset, causal signal design, stack walkthrough, and validation evidence.
+
+### Day 2 schema evolution note
+
+Day 2 addressed the unresolved-ticket gap identified above by adding `resolved_flag` and allowing `resolution_hours` to be `NULL` only while a ticket remains unresolved. The original Day 1 verification remains a record of the Day 1 schema state; the current executable schema has the added Day 2 contract. The Day 2 build and current record counts are documented in [Day_02_Action_Log.md](./Day_02_Action_Log.md).
 
 ---
 

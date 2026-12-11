@@ -43,9 +43,15 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     client_id         VARCHAR(16) NOT NULL REFERENCES users(client_id),
     created_at        TIMESTAMP NOT NULL,
     issue_category    VARCHAR(32) NOT NULL CHECK (issue_category IN ('Margin_Penalty', 'Withdrawal_Delay', 'App_Crash', 'Brokerage_Dispute')),
-    resolution_hours  DECIMAL(8, 2) NOT NULL CHECK (resolution_hours >= 0),
+    resolution_hours  DECIMAL(8, 2) CHECK (resolution_hours >= 0),
+    resolved_flag     BOOLEAN NOT NULL,
     csat_score        INTEGER CHECK (csat_score BETWEEN 1 AND 5),
-    escalated_flag    INTEGER NOT NULL DEFAULT 0 CHECK (escalated_flag IN (0, 1))
+    escalated_flag    INTEGER NOT NULL DEFAULT 0 CHECK (escalated_flag IN (0, 1)),
+    CHECK (
+        (resolved_flag AND resolution_hours IS NOT NULL)
+        OR (NOT resolved_flag AND resolution_hours IS NULL)
+    ),
+    CHECK (csat_score IS NULL OR resolved_flag)
 );
 
 -- Supports the roadmap's per-client, time-ordered trade access pattern.
