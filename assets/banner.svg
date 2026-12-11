@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-labelledby="title desc">
+  <title id="title">FinPulse AI</title>
+  <desc id="desc">Retail broking churn, lifetime value, and margin risk intelligence</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#12304a"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="240" rx="20" fill="url(#bg)"/>
+  <path d="M720 190h70l36-48 42 27 52-83 44 36 42-65 57 43 56-72" fill="none" stroke="url(#line)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <path d="M720 198h500" stroke="#36536a" stroke-width="2"/>
+  <circle cx="960" cy="86" r="7" fill="#34d399"/>
+  <text x="74" y="105" fill="#f8fafc" font-family="Segoe UI,Arial,sans-serif" font-size="54" font-weight="700">FinPulse AI</text>
+  <text x="78" y="151" fill="#a5f3fc" font-family="Segoe UI,Arial,sans-serif" font-size="20" letter-spacing="2">BROKING CHURN · CLV · MARGIN RISK</text>
+  <text x="78" y="190" fill="#cbd5e1" font-family="Segoe UI,Arial,sans-serif" font-size="16">SQL-first features · Explainable ML · Actionable retention</text>
+</svg>
