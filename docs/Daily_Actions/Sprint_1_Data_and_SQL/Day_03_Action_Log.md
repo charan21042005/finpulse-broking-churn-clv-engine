@@ -273,7 +273,7 @@ The F&O loss/deposit ratio becomes zero when the synthetic initial deposit is ze
 
 ## 7. Notebook walkthrough and visual EDA
 
-The executed notebook has numbered sections and short code comments in the same style as Day 2. It contains 25 cells and 14 code cells.
+The executed notebook has numbered sections and short code comments in the same style as Day 2. It now contains 29 cells and 16 code cells, including two added visual-analysis sections.
 
 | Notebook step | What I do | What I learn |
 | :--- | :--- | :--- |
@@ -286,7 +286,7 @@ The executed notebook has numbered sections and short code comments in the same 
 | 7 | Plot F&O loss risk, portfolio, and support outcomes | Compare event and snapshot feature distributions. |
 | 8 | Plot a selected numeric correlation matrix | Use correlation as a descriptive screening tool. |
 
-The visualization cells query DuckDB into small result frames for plotting. They do not rebuild features in Python. Charts include RFM outcome rates, inactivity shares, velocity distributions, F&O loss metrics, portfolio values, support counts, and selected feature correlations.
+The visualization cells query DuckDB into small result frames for plotting. They do not rebuild features in Python. Charts include RFM outcome rates, a recency-by-frequency heatmap with cell counts, inactivity shares, monthly velocity, turnover and brokerage distributions, a 30-day-versus-90-day turnover scatter, F&O loss metrics, portfolio values, support counts, and selected feature correlations.
 
 ### What to look for in each visual
 
@@ -451,3 +451,218 @@ Day 4 can use `client_features_abt` as its modeling input. Before training:
 ---
 
 <div align="center"><img src="../../../assets/footer.svg" alt="FinPulse AI footer" width="100%" /></div>
+
+
+---
+
+## 14. Learn the financial data vocabulary used in this build
+
+A new data scientist can read the SQL more confidently by separating the four business ideas represented by the source tables.
+
+| Term | Plain-language meaning in this project | Why it matters to the feature table |
+| :--- | :--- | :--- |
+| Client / account | One brokerage customer represented by `client_id`. | This is the final row grain: one ABT row per client. |
+| Demat holding | A position in a security stored in an account, captured here as a date-stamped snapshot. | Many positions belong to one client, so they are aggregated at the T0 snapshot. |
+| Execution | A synthetic completed trade row, with segment, timestamp, turnover, brokerage, and realized P&L. | One client can have many executions; these are the primary behavioral events. |
+| Turnover | The notional value of executed activity. | It measures trading volume, not portfolio wealth or cash deposited. |
+| Brokerage | The simplified synthetic transaction fee recorded by this generator. | It is a teaching proxy for activity value; it is not the broker's full net revenue. |
+| Realized P&L | Profit or loss recorded for an execution after it is closed in this simplified data. | Negative values can be summed into loss measures for the F&O risk features. |
+| Initial margin deposit | A synthetic starting deposit used as the denominator for one risk ratio. | It scales gross losses to the client's deposit size. It is not a live margin balance. |
+| F&O | Futures and options, represented by `FNO_INDEX` and `FNO_STOCK` segments. | These rows have realized P&L and simplified margin-shortfall signals. |
+| Support escalation | A ticket marked for escalated handling in the synthetic service table. | The historical count can describe service friction known by T0. |
+| Churn label | In this project, no execution in the forward 30-day label period. | It is the outcome to learn later, not a feature to feed into training. |
+
+These are project-specific definitions. Real brokerage systems may distinguish orders, partial fills, exchange trades, settlements, charges, collateral, and customer-service states in more detail.
+
+### 14.1 Why a trade row is not necessarily an order
+
+The source table records synthetic execution rows. One submitted order can produce several partial fills in a production brokerage system, but the teaching schema does not contain a parent `order_id`. Consequently, `trade_count_365d` means the number of execution rows, not the number of customer decisions or submitted orders. This is why the feature name says trade count rather than claiming to count orders.
+
+### 14.2 Why turnover is not account value
+
+A client may trade the same capital several times. Summing notional turnover can therefore be much larger than the client's assets. The holdings table instead captures an asset snapshot. This build keeps turnover, brokerage, and portfolio value as separate measures because they answer different questions:
+
+- Turnover describes the scale of executed activity.
+- Brokerage describes the synthetic fees associated with activity.
+- Portfolio value describes the marked value of holdings at a snapshot.
+- Initial margin deposit is a synthetic risk denominator.
+
+Combining them under one vague label such as ?client value? would hide important differences in both units and business meaning.
+
+---
+
+## 15. Follow one client through the transformations
+
+The following small example shows why the query is staged. Imagine client `FP000123` has three historical executions, one holding row, and two support tickets by T0. The numbers are illustrative and are not a second dataset.
+
+| Source event | Example value | What the SQL does |
+| :--- | :--- | :--- |
+| Trade A | 2026-09-05, turnover ?10,000 | Keeps it because it is before T0. |
+| Trade B | 2026-10-04, turnover ?20,000 | Keeps it and measures its gap from Trade A. |
+| Trade C | 2026-10-25, turnover ?5,000 | Keeps it; the T0 rolling window includes it. |
+| Holding snapshot | 2026-10-31, invested ?40,000, current ?42,000 | Includes it because its snapshot date equals T0. |
+| Open support ticket | 2026-10-20 | Counts it if created inside the 90-day lookback. |
+| Escalated support ticket | 2026-07-01 | Excludes it if it is outside the 90-day lookback. |
+| Forward November execution | 2026-11-08 | Never enters a feature CTE; it belongs to the outcome period. |
+
+The trade summary can then report 3 executions over the 365-day window, ?35,000 turnover across those three example rows, the last trade date of October 25, and 6 calendar days since that trade at T0. The holding summary reports one position and a portfolio return of `(?42,000 - ?40,000) / ?40,000 = 5%`. The support summary reports one open ticket and no in-window escalations. Those summaries join once to the profile row. The row is then assigned RFM scores relative to the other clients in this cohort.
+
+The example makes a key distinction visible: a September trade can contribute to 365-day RFM while not contributing to the last 30-day turnover. Each feature has its own explicitly defined window.
+
+---
+
+## 16. Deeper walkthrough of the SQL calculations
+
+### 16.1 Window order and tie handling
+
+For each client, the event sequence is ordered by `trade_timestamp, trade_id`. A timestamp alone might not be unique: two synthetic executions could share the same second. `trade_id` provides a stable second sort key, so the previous/next event relationship is repeatable. This does not claim that the trade ID encodes market sequence; it is simply a deterministic tie-breaker.
+
+For timestamps `10:00`, `10:10`, and `10:40`, `LAG` sees previous gaps of `NULL`, 10 minutes, and 30 minutes. `LEAD` sees next gaps of 10 minutes, 30 minutes, and `NULL`. Aggregation ignores the missing edge gaps. With only one historical trade, both average and maximum gap become missing at the summary stage and are then set to zero in `feature_values`. Here zero means ?no measurable pair of trades,? not ?the client traded twice at the same instant.?
+
+### 16.2 Nested time windows
+
+The 30-, 60-, and 90-day flags are nested. If a client has no trade in the 90-day window, that client must also have no trade in 60 days or 30 days. If the 30-day flag is 1, the 60- and 90-day flags should also be 1. The reverse does not have to hold: a client might have traded 45 days ago, which gives 30-day inactivity but not 60-day inactivity.
+
+That nesting gives a useful sanity check for future changes. The current SQL definitions use the same strict lower-bound style (`timestamp > T0 - interval`) and the same inclusive upper cutoff, so they use consistent boundaries. An event exactly at the lower boundary is not counted by the current predicates; this is a deliberate half-open lookback convention.
+
+### 16.3 Month-over-month velocity
+
+The monthly counts use calendar boundaries rather than ?the last 30 days.? For this October 31 cutoff, the current month is October 1 through October 31 at T0, and the prior month is September 1 through September 30. If September has 10 execution rows and October has 15, the change is `(15 - 10) / 10 ? 100 = 50%`. If September has 0, a percentage is undefined. The query uses a zero sentinel and keeps the prior count as its own feature; the notebook's distribution plot will therefore contain a visible pile at zero that includes both genuine flat activity and the zero-prior-count convention. Always inspect the two month-count columns before interpreting a velocity value of zero.
+
+### 16.4 F&O loss features
+
+Net realized P&L answers ?what remained after positive and negative realized outcomes were combined?? Gross loss answers ?how large were the negative outcomes before profitable trades offset them?? For losses of ??2,000 and ??3,000, plus a gain of ?4,000:
+
+- Net P&L is `??1,000`.
+- Gross loss magnitude is `?5,000`.
+- With an initial deposit of ?50,000, gross loss-to-deposit is `10%`.
+
+These measures are related, but not interchangeable. The loss-week count adds a time-bunched view: each calendar week is first netted, then a week counts when its total is below zero. A week with several trades is still one loss week. These are synthetic teaching signals, not a regulatory risk calculation.
+
+### 16.5 Portfolio return aggregation
+
+For multiple holdings, the SQL computes a portfolio-level weighted return as total unrealized P&L divided by total invested value. It does not average each holding's percentage return, because that would give a ?1,000 position the same weight as a ?100,000 position. If the total invested amount is zero, the SQL uses 0 to satisfy the numeric feature contract. Real systems would typically inspect why a zero-investment row exists before deciding how to model it.
+
+### 16.6 RFM score direction and ties
+
+Traditional RFM discussions can use different score directions. This project defines the meaning directly: score 5 is favorable/high for every field, including recency. Since a larger `days_since_last_trade` is worse, the recency ordering is reversed; the highest score goes to the lowest number of days. Frequency and monetary order from low to high. The `client_id` secondary sort makes ties deterministic, but it also means a block of equal values can be split across neighboring quintiles. `NTILE(5)` prioritizes similarly sized groups rather than preserving ties intact.
+
+---
+
+## 17. Expanded Day 3 visual reading guide
+
+The notebook now includes additional views intended to answer concrete questions about feature behavior, not simply to increase the chart count.
+
+| Visual | Question it helps answer | How I read it carefully |
+| :--- | :--- | :--- |
+| Inactivity by each RFM quintile | Do event and value ranks separate the forward label in this synthetic cohort? | Check the axis direction first. Score 5 means most recent, most frequent, or highest brokerage. A pattern is descriptive only. |
+| Recency-by-frequency heatmap | How do two behavioral dimensions combine? | Read the printed cell counts alongside each rate; small groups can swing sharply. |
+| Inactivity by 30/60/90-day flags | Does the expected nested pattern appear? | The longer lookback can only identify at least as many inactive clients as a shorter one under these shared cutoff rules. |
+| Month-over-month velocity histogram | How are changes distributed? | Check the zero pile and prior-month count because zero can include the undefined-growth sentinel. The long tail may be dominated by small denominators. |
+| Turnover and brokerage histograms | Are monetary features concentrated or long-tailed? | `log1p` is only a display transform. Read labels carefully; the ABT itself remains in original INR units. |
+| 30-day vs 90-day turnover scatter | Is recent activity concentrated within the longer historical total? | A 30-day value should not exceed the 90-day value for nonnegative synthetic turnover. Points on the diagonal indicate most of the 90-day total is recent. |
+| Loss-week rate and loss/deposit histogram | Do the generated F&O risk features vary across the cohort? | Separate negative weekly totals from gross loss size; they measure different patterns. |
+| Portfolio and support panels | What do snapshot value, return, and ticket groups look like? | Portfolio distribution can be skewed. Ticket rates need client counts and should not be read as causal evidence. |
+| Correlation heatmap | Which numeric measures move together linearly? | Correlation does not establish cause, and repeated/derived measures can correlate by construction. |
+
+### Reading the scatter plot edge cases
+
+All turnover amounts in the generated source are nonnegative, so the 30-day rolling turnover should be at most the 90-day turnover for each client, assuming the 30-day and 90-day interval boundaries are interpreted consistently. A point above that line would be a useful bug signal. Zero-zero points are clients with no activity in either period; they overlap at the origin and can hide a dense population. Consider a log scale or a separate no-activity count if the chart is difficult to read.
+
+### Reading the correlation heatmap
+
+The heatmap includes binary indicators, counts, skewed monetary quantities, quintile ranks, and the label. Pearson correlation summarizes linear association and may understate non-linear patterns. It can also look strong because one feature is derived from another: `days_since_last_trade` and `recency_quintile`, for example, are intentionally related. The heatmap is an exploratory aid, not a feature-selection decision.
+
+### Why visual checks complement assertions
+
+An assertion can prove a contract such as ?no model feature is NULL,? but it cannot show whether a histogram is dominated by one extreme outlier or whether a group comparison is based on 3 clients. The notebook combines both: SQL checks catch structural failures; plots help a human notice odd distributions and interpretation traps. Neither alone is a complete data-quality review.
+
+---
+
+## 18. Beginner practice: trace a value without changing the pipeline
+
+Try each task after running the notebook. These exercises use read-only queries and are meant to build confidence with the actual column names.
+
+### Exercise A: Find clients with zero current and prior month trades
+
+```sql
+SELECT client_id, current_month_trade_count, previous_month_trade_count,
+       mom_order_velocity_change_pct
+FROM client_features_abt
+WHERE current_month_trade_count = 0
+  AND previous_month_trade_count = 0
+ORDER BY client_id
+LIMIT 10;
+```
+
+Before looking at the output, predict why the velocity is zero. Then check whether the prior count explains the sentinel convention.
+
+### Exercise B: Compare a client-level total with a source aggregation
+
+```sql
+SELECT f.client_id,
+       f.turnover_90d_inr AS feature_turnover,
+       SUM(t.turnover_inr) AS recomputed_turnover
+FROM client_features_abt AS f
+LEFT JOIN trades_fno_equity AS t
+  ON t.client_id = f.client_id
+ AND t.trade_timestamp > TIMESTAMP '2026-10-31 23:59:59' - INTERVAL 90 DAYS
+ AND t.trade_timestamp <= TIMESTAMP '2026-10-31 23:59:59'
+GROUP BY f.client_id, f.turnover_90d_inr
+ORDER BY f.client_id
+LIMIT 10;
+```
+
+This query is a useful concept check, but its join includes the date rules explicitly. Omitting either bound would compare different populations and could create a false mismatch.
+
+### Exercise C: Confirm nested inactivity flags
+
+```sql
+SELECT COUNT(*) AS impossible_flag_combinations
+FROM client_features_abt
+WHERE (inactive_30d_flag = 1 AND inactive_60d_flag = 0)
+   OR (inactive_60d_flag = 1 AND inactive_90d_flag = 0);
+```
+
+Under the shared nested windows, the expected count is zero. If it is nonzero after a future change, inspect window boundaries and event timestamps before changing the flags.
+
+### Exercise D: Explain one row in words
+
+Choose one client from the five-row preview and describe their profile, last trade timing, recent turnover, F&O risk, T0 portfolio, service counts, RFM scores, and outcome. Keep the outcome separate: the goal is to narrate the information available at T0 and then state the later label.
+
+---
+
+## 19. How to extend Day 3 safely
+
+If a later sprint needs a new feature, add it in a sequence that keeps the row grain and time contract clear:
+
+1. State the business definition in one sentence, including unit and time window.
+2. Identify the source table and its row grain.
+3. Add a timestamp filter at or before T0 before calculating the feature.
+4. Aggregate the source to one row per `client_id` in its own CTE.
+5. Join that summary into `feature_values` only after verifying it is unique by client.
+6. Add the feature to the final select and the notebook feature catalog in the same order.
+7. Add a check for its expected range, null behavior, and temporal boundary.
+8. Add a plot only when it helps inspect a distribution, relationship, or business question.
+9. Update this action log with the meaning, formula, zero/missing rule, and a measured result.
+
+A good feature contract says what should happen when source events are absent. It also says whether the value is a count, currency, percentage, date gap, or category. Those details help prevent later model code from treating unlike columns as interchangeable.
+
+---
+
+## 20. Expanded takeaway
+
+Day 3 is the bridge between normalized event data and supervised learning. The normalized source schema is good for storing clients, executions, holdings, and tickets without repeating client details on every event. A model, however, needs a stable client-level row. The CTE pipeline performs that controlled change in grain, making each transformation inspectable.
+
+The central engineering decisions are:
+
+- Define the row grain before joining data.
+- Keep historical feature events and future outcome events on opposite sides of T0.
+- Reduce each many-row source to client grain before joining summaries.
+- Use window functions for within-client sequence and date-range calculations.
+- Document the meaning and unit of every feature.
+- Make no-event and zero-denominator behavior explicit.
+- Verify structural contracts with SQL assertions and inspect distributions with plots.
+- Treat generated correlations as evidence that the simulation rules appeared in the sample, not as evidence about real investors.
+
+The finished ABT is therefore a reproducible teaching artifact and a clean input contract for the next modeling day. It is not yet a production risk score, customer recommendation, or broker decision system.
