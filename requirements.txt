@@ -1,29 +1,29 @@
 # Data engineering and notebooks
-duckdb>=1.1
-pandas>=2.2
-numpy>=1.26
-pyarrow>=17.0
-jupyterlab>=4.2
-matplotlib>=3.9
-seaborn>=0.13
-plotly>=5.24
-faker>=30.0
-pandera>=0.21
+duckdb>=1.1             # Embedded SQL warehouse used for local analytics.
+pandas>=2.2             # Labeled DataFrames for creating and inspecting tables.
+numpy>=1.26             # Vectorized numerical operations and reproducible sampling.
+pyarrow>=17.0           # Parquet read/write support for generated snapshots.
+jupyterlab>=4.2         # Interactive notebook environment for the learning workflow.
+matplotlib>=3.9         # Base plotting library for static diagnostic charts.
+seaborn>=0.13           # Statistical charts layered on Matplotlib.
+plotly>=5.24            # Interactive charts for later dashboard work.
+faker>=30.0             # Locale-aware examples of synthetic profile data.
+pandera>=0.21           # DataFrame schemas and validation before database loading.
 
 # Machine learning and explainability
-scikit-learn>=1.5
-imbalanced-learn>=0.12
-lightgbm>=4.5
-xgboost>=2.1
-shap>=0.46
-joblib>=1.4
+scikit-learn>=1.5       # Preprocessing, model evaluation, and baseline algorithms.
+imbalanced-learn>=0.12  # Training-fold resampling utilities for class imbalance studies.
+lightgbm>=4.5           # Gradient-boosted decision trees for churn prediction.
+xgboost>=2.1            # Alternative gradient-boosted tree benchmark.
+shap>=0.46              # Feature attribution and model explanation tools.
+joblib>=1.4             # Persist and reload fitted Python model objects.
 
 # API and dashboard
-fastapi>=0.115
-pydantic>=2.9
-uvicorn[standard]>=0.32
-streamlit>=1.40
+fastapi>=0.115          # HTTP API framework for model and client endpoints.
+pydantic>=2.9           # Validated request/response data contracts.
+uvicorn[standard]>=0.32 # ASGI server used to run the FastAPI application.
+streamlit>=1.40         # Python dashboard framework for project exploration.
 
 # Development and validation
-pytest>=8.3
-httpx>=0.27
+pytest>=8.3             # Test runner for project checks added in later build days.
+httpx>=0.27             # HTTP client used to exercise API routes in checks.
