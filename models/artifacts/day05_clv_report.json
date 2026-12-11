@@ -43,7 +43,7 @@
     "train": 10574,
     "validation": 1505
   },
-  "created_at_utc": "2026-12-11T09:16:19.271247+00:00",
+  "created_at_utc": "2026-12-11T09:29:22.591193+00:00",
   "observation_cutoff": "2026-10-31 23:59:59",
   "project": "FinPulse AI synthetic brokerage churn and CLV",
   "split_limitation": "All clients share one feature snapshot and one forward outcome month. This is not a multi-month temporal backtest.",

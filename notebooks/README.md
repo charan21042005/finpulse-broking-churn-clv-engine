@@ -25,7 +25,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Student-style generation walkthrough, table quality checks, 25 EDA panels, Pandera contracts, and DuckDB audits | **Day 2 complete** |
 | [`02_sql_feature_engineering_eda.ipynb`](./02_sql_feature_engineering_eda.ipynb) | Student-style SQL CTE/window walkthrough, 38-feature ABT verification, RFM, and visual EDA | **Day 3 complete** |
 | [`03_churn_modeling_and_clv.ipynb`](./03_churn_modeling_and_clv.ipynb) | Student-style supervised churn benchmark, chronological cohorts, class imbalance, PR metrics, and feature importance | **Day 4 benchmark complete; roadmap gates unmet** |
-| [`04_probability_calibration_and_clv.ipynb`](./04_probability_calibration_and_clv.ipynb) | Isotonic calibration, discounted brokerage CLV, brokerage-at-risk, and six diagnostics | **Day 5 complete** |
+| [`04_probability_calibration_and_clv.ipynb`](./04_probability_calibration_and_clv.ipynb) | Isotonic calibration, discounted brokerage CLV, brokerage-at-risk, and nine diagnostic views | **Day 5 complete** |
 | `05_gmm_personas_and_shap_xai.ipynb` | Persona clustering; explainability and action policy continue in Sprint 3 | Planned |
 
 ## ✍️ Notebook Conventions
@@ -50,7 +50,7 @@ The workflow compares logistic regression, LightGBM, and XGBoost using class wei
 
 ## Day 5 result
 
-Isotonic calibration reduced held-out Brier score from 0.2398 to 0.1365, passing the requested `< 0.14` gate and the development-prevalence baseline. The notebook executed with no cell errors and rendered six visual outputs. It shows calibration reliability, probability distributions, discounted cash flows, top brokerage-at-risk clients, value distributions, and discount-rate sensitivity. Average precision moved from 0.2049 to 0.1972, so improved probability quality should not be presented as an improvement in every ranking measure.
+Isotonic calibration reduced held-out Brier score from 0.2398 to 0.1365, passing the requested `< 0.14` gate and the development-prevalence baseline. The notebook executed with no cell errors across nine code cells and rendered eight plot outputs. It shows calibration reliability and bin support, probability distributions, discounted cash flows, top brokerage-at-risk clients, portfolio risk concentration, value distributions, and discount-rate sensitivity. Average precision moved from 0.2049 to 0.1972, so improved probability quality should not be presented as an improvement in every ranking measure.
 
 ---
 
