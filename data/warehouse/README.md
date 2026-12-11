@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Engine-DuckDB-FDE047?style=flat-square&logo=duckdb&logoColor=black" alt="DuckDB" />
   <img src="https://img.shields.io/badge/Database-finpulse__broking.duckdb-2563EB?style=flat-square" alt="Warehouse database" />
-  <img src="https://img.shields.io/badge/Schema-4_Relational_Tables-0891B2?style=flat-square" alt="Four tables" />
+  <img src="https://img.shields.io/badge/Schema-4_Source_%2B_ABT-0891B2?style=flat-square" alt="Four source tables and derived ABT" />
 </p>
 
 ---
@@ -28,6 +28,8 @@ This directory stores the local DuckDB database used for SQL feature engineering
 | `support_tickets` | `ticket_id` | Client support, explicit resolved state, and resolution outcome |
 
 The Day 2 notebook creates `finpulse_broking.duckdb` locally, applies the versioned schema, and loads the four validated tables. The generated DuckDB file is ignored by Git because the warehouse is a local artifact; the notebook and SQL recreate it. The notebook refuses to replace a non-empty existing warehouse.
+
+The Day 3 SQL script materializes the derived `client_features_abt` table and a one-row `client_features_build_audit` table. The ABT has one row per client, 38 model features, and a separate forward label. Re-run `src/sql/02_build_features.sql` to rebuild these derived tables from the Day 2 source relations.
 
 ## ⚙️ Initialize
 

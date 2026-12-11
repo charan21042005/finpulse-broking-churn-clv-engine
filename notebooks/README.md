@@ -23,7 +23,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | Notebook | Workflow | Stage |
 | :--- | :--- | :---: |
 | [`01_data_generation_and_eda.ipynb`](./01_data_generation_and_eda.ipynb) | Student-style generation walkthrough, table quality checks, 25 EDA panels, Pandera contracts, and DuckDB audits | **Day 2 complete** |
-| `02_sql_feature_engineering_eda.ipynb` | DuckDB SQL feature checks and behavioral visuals | Planned |
+| [`02_sql_feature_engineering_eda.ipynb`](./02_sql_feature_engineering_eda.ipynb) | Student-style SQL CTE/window walkthrough, 38-feature ABT verification, RFM, and visual EDA | **Day 3 complete** |
 | `03_churn_modeling_and_clv.ipynb` | Temporal model evaluation, calibration, and brokerage CLV | Planned |
 | `04_gmm_personas_and_shap_xai.ipynb` | Persona clustering, SHAP, and action policy | Planned |
 
@@ -38,6 +38,10 @@ This folder will hold the end-to-end visual data science and machine learning wa
 ## Day 2 result
 
 The executed generation workflow produced 15,000 clients, 30,000 holdings, 93,776 historical and forward execution rows, and 8,000 tickets (146,776 rows total). Pandera validation passed, all child-table client keys matched, and the sampled 30-day inactivity label was 16.25%. The artifacts are generated locally and remain ignored by Git.
+
+## Day 3 result
+
+DuckDB now materializes `client_features_abt` with one row per 15,000 clients, 38 model features, and the separate forward label. The executed notebook verified zero NULL feature rows, exact 1–5 RFM score bounds, no point-in-time violations, and zero label mismatches.
 
 ---
 

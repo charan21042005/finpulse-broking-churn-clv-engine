@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Sprint-1_of_4-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 1" />
   <img src="https://img.shields.io/badge/Days-01_to_03-7C3AED?style=flat-square" alt="Days 1 to 3" />
   <img src="https://img.shields.io/badge/Stack-DuckDB_%2B_SQL-FDE047?style=flat-square&logo=duckdb&logoColor=black" alt="DuckDB SQL" />
-  <img src="https://img.shields.io/badge/Status-Day_2_Data_Validated-16A34A?style=flat-square" alt="Day 2 data validated" />
+  <img src="https://img.shields.io/badge/Status-Sprint_1_Complete-16A34A?style=flat-square" alt="Sprint 1 complete" />
 </p>
 
 ---
@@ -26,9 +26,9 @@ Build the data backbone for FinPulse AI: a normalized four-table broking schema,
 | :---: | :--- | :--- |
 | **01** | Repository scaffold and relational schema | [Day 1 action log](./Day_01_Action_Log.md) · Four tables, keys/checks, and successful schema creation in a fresh DuckDB database |
 | **02** | Synthetic data generation and visual EDA | [Day 2 action log](./Day_02_Action_Log.md) · 146,776 rows, validated keys/labels, and executed plots |
-| **03** | SQL feature pipeline and RFM | CTE/window feature query, ABT checks, and cutoff leakage verification |
+| **03** | SQL feature pipeline and RFM | [Day 3 action log](./Day_03_Action_Log.md) · 38 features, 15,000 client rows, null/RFM/cutoff/label assertions passed |
 
-The Day 1 scaffold and Day 2 synthetic dataset are complete. The notebook generated 15,000 clients, 30,000 holdings, 93,776 executions, and 8,000 tickets. Pandera checks passed, SQL found zero orphan keys and zero label mismatches, and the sampled inactivity rate was 16.25%. See the [Day 2 log](./Day_02_Action_Log.md) and [verified command runbook](./COMMANDS_RUNBOOK.md). Day 3 will build point-in-time SQL features.
+Sprint 1 is complete. Day 2 generated 15,000 clients, 30,000 holdings, 93,776 executions, and 8,000 tickets. Day 3 built a point-in-time ABT with 38 SQL features for 15,000 clients. The notebook verified zero NULL feature rows, 1–5 RFM bounds, no cutoff violations, and zero label mismatches. See the [Day 2 log](./Day_02_Action_Log.md), [Day 3 log](./Day_03_Action_Log.md), and [verified command runbook](./COMMANDS_RUNBOOK.md).
 
 ## 🧠 Concepts to Cover
 
@@ -43,10 +43,11 @@ The Day 1 scaffold and Day 2 synthetic dataset are complete. The notebook genera
 - [`src/sql/01_schema.sql`](../../../src/sql/01_schema.sql)
 - [`Day_01_Action_Log.md`](./Day_01_Action_Log.md)
 - [`Day_02_Action_Log.md`](./Day_02_Action_Log.md)
+- [`Day_03_Action_Log.md`](./Day_03_Action_Log.md)
 - [`COMMANDS_RUNBOOK.md`](./COMMANDS_RUNBOOK.md)
 - `notebooks/01_data_generation_and_eda.ipynb`
 - `notebooks/02_sql_feature_engineering_eda.ipynb`
-- `src/sql/02_feature_pipeline.sql`
+- [`src/sql/02_build_features.sql`](../../../src/sql/02_build_features.sql)
 - `data/warehouse/finpulse_broking.duckdb`
 - `Day_01_Action_Log.md` through `Day_03_Action_Log.md` (written during their respective builds)
 - `COMMANDS_RUNBOOK.md` (commands added after verification)

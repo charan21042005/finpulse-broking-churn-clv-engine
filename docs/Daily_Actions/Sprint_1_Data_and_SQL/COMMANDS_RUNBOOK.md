@@ -60,9 +60,28 @@ make schema
 
 This creates the schema in DuckDB. It does not generate records. To create the dataset, use the notebook. The Day 2 notebook refuses to overwrite any non-empty existing warehouse.
 
+## Build and verify Day 3 SQL features
+
+From the repository root, execute the notebook. It runs `src/sql/02_build_features.sql`, materializes the client ABT, and performs the roadmap assertions:
+
+```powershell
+python -m jupyter nbconvert --to notebook --execute notebooks/02_sql_feature_engineering_eda.ipynb --output day3_executed.ipynb --output-dir notebooks --ExecutePreprocessor.timeout=900
+```
+
+Inspect the result counts and cutoff audit:
+
+```powershell
+python -c "import duckdb; c=duckdb.connect('data/warehouse/finpulse_broking.duckdb', read_only=True); print(c.execute('SELECT COUNT(*) AS rows, COUNT(DISTINCT client_id) AS clients FROM client_features_abt').fetchdf().to_string(index=False)); print(c.execute('SELECT * FROM client_features_build_audit').fetchdf().to_string(index=False)); c.close()"
+```
+
+Expected Day 3 shape: 15,000 client rows and 40 columns (client key + 38 model features + label). The notebook also checks zero NULL features, 1–5 RFM ranges, cutoff compliance, and exact label agreement.
+
 ## Evidence files
 
 - Detailed concepts and implementation: [`Day_02_Action_Log.md`](./Day_02_Action_Log.md)
+- Detailed SQL feature walkthrough: [`Day_03_Action_Log.md`](./Day_03_Action_Log.md)
 - Generator and validation workflow: [`01_data_generation_and_eda.ipynb`](../../../notebooks/01_data_generation_and_eda.ipynb)
+- Feature engineering and visual EDA: [`02_sql_feature_engineering_eda.ipynb`](../../../notebooks/02_sql_feature_engineering_eda.ipynb)
 - Table contract: [`01_schema.sql`](../../../src/sql/01_schema.sql)
+- Feature pipeline: [`02_build_features.sql`](../../../src/sql/02_build_features.sql)
 

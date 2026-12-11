@@ -23,7 +23,7 @@ This folder is the source of truth for relational schema and SQL feature computa
 | Script | Responsibility | Status |
 | :--- | :--- | :---: |
 | [`01_schema.sql`](./01_schema.sql) | Four broking entities, keys, domain checks, composite trade index, and resolved-ticket state | Day 2 schema extension, executed |
-| `02_feature_pipeline.sql` | CTE/window feature pipeline and client ABT | Planned |
+| [`02_build_features.sql`](./02_build_features.sql) | Point-in-time CTE/window pipeline, 38 client features, RFM quintiles, and build audit | Day 3 complete |
 | `03_cohort_analytics.sql` | Acquisition retention and brokerage-at-risk views | Planned |
 
 ## ⏱️ Temporal Contract
@@ -32,7 +32,7 @@ Feature source rows must satisfy timestamp `<= TIMESTAMP '2026-10-31 23:59:59'`.
 
 ## 🪟 Feature Patterns
 
-Expected SQL patterns include `LAG` for inter-trade gaps, `NTILE(5)` for RFM ranks, conditional aggregates for activity windows, and guarded division for F&O loss-to-deposit ratios. Feature definitions should be accompanied by query-level verification in the SQL notebook and test suite.
+The Day 3 pipeline uses `LAG`/`LEAD` for inter-trade gaps, `NTILE(5)` for RFM ranks, conditional aggregates for activity windows, a time-based `RANGE` frame for rolling turnover, and guarded division for F&O loss-to-deposit ratios. The [Day 3 SQL notebook](../../notebooks/02_sql_feature_engineering_eda.ipynb) runs and verifies the materialized ABT.
 
 ---
 
