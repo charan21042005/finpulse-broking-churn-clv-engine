@@ -1,4 +1,19 @@
-# FinPulse AI Local Python Environment
+<div align="center">
+
+<p align="center"><img src="../assets/banner.svg" alt="FinPulse AI" width="100%" /></p>
+
+# 🐍 FinPulse AI · Local Python Environment
+
+<p>
+  <img src="https://img.shields.io/badge/Environment-Python_Virtualenv-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python virtual environment" />
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows environment" />
+  <img src="https://img.shields.io/badge/Dependencies-requirements.txt-16A34A?style=for-the-badge&logo=pypi&logoColor=white" alt="Dependencies from requirements file" />
+  <img src="https://img.shields.io/badge/Runtime-Local_Only-64748B?style=for-the-badge&logo=git&logoColor=white" alt="Local generated runtime" />
+</p>
+
+</div>
+
+---
 
 This directory is the local virtual environment used to run the project. It contains an isolated Python interpreter, installed third-party packages, command launchers, and Jupyter support files. The environment is generated locally and is **not** the source of truth for dependencies; `requirements.txt` is the versioned dependency list.
 
@@ -23,3 +38,7 @@ The active local environment at the time this guide was written reports Python 3
 - [share](./share/README.md) — shared resources such as the Jupyter kernel specification.
 
 These guides describe the environment folders only. Do not edit dependency source here as a project change; update project code or dependency declarations and recreate the environment instead.
+
+---
+
+<div align="center"><img src="../assets/footer.svg" alt="FinPulse AI footer" width="100%" /></div>
