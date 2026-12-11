@@ -25,3 +25,23 @@ data/warehouse/*.duckdb.wal
 # Trained model binaries are rebuilt from versioned data and training code.
 models/artifacts/*.joblib
 models/artifacts/*.csv
+
+# Keep environment-folder guides versioned while ignoring interpreters and dependencies.
+!.venv/
+.venv/*
+!.venv/README.md
+!.venv/Include/
+.venv/Include/*
+!.venv/Include/README.md
+!.venv/ipython/
+.venv/ipython/*
+!.venv/ipython/README.md
+!.venv/Lib/
+.venv/Lib/*
+!.venv/Lib/README.md
+!.venv/Scripts/
+.venv/Scripts/*
+!.venv/Scripts/README.md
+!.venv/share/
+.venv/share/*
+!.venv/share/README.md
