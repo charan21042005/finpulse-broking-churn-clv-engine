@@ -24,6 +24,7 @@ This directory archives the project requirements and day-by-day build plan. Trea
 | :--- | :--- |
 | [`FinPulse_AI_Broking_Churn_CLV_SRS.docx`](./FinPulse_AI_Broking_Churn_CLV_SRS.docx) | Functional requirements, broking data model, point-in-time rules, model gates, API contracts, and scope |
 | [`FinPulse_AI_12Day_Build_Roadmap.docx`](./FinPulse_AI_12Day_Build_Roadmap.docx) | Four sprints and twelve implementation days, each with a verification gate and deliverable |
+| [`Daily_Actions/`](./Daily_Actions/README.md) | Day-by-day concepts, build notes, verified commands, and sprint indexes |
 
 ## 🧭 Reading Order
 

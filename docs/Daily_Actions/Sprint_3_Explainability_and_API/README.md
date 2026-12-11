@@ -1,0 +1,53 @@
+<div align="center">
+
+<p align="center"><img src="../../../assets/banner.svg" alt="FinPulse AI" width="100%" /></p>
+
+# 🔎 Sprint 3 · Explainability, Decisions & API
+### Days 07–09 · Make client risk understandable, actionable, and serviceable
+
+<p>
+  <img src="https://img.shields.io/badge/Sprint-3_of_4-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 3" />
+  <img src="https://img.shields.io/badge/Days-07_to_09-7C3AED?style=flat-square" alt="Days 7 to 9" />
+  <img src="https://img.shields.io/badge/Serving-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Status-Planned-64748B?style=flat-square" alt="Planned" />
+</p>
+
+---
+
+</div>
+
+## 🎯 Sprint Objective
+
+Explain each prediction with client-level SHAP drivers, map the evidence to a deterministic Next-Best-Action (NBA), and expose typed risk and analytics responses through FastAPI.
+
+## 🗺️ Day Index
+
+| Day | Build focus | Planned evidence |
+| :---: | :--- | :--- |
+| **07** | SHAP TreeExplainer and plain-language driver translation | Additivity check and top risk/protective drivers per client |
+| **08** | Deterministic NBA and offer value | Persona/risk/value decision mapping and scenario calculations |
+| **09** | FastAPI and Pydantic response contracts | Health, executive, cohort, client-risk, and simulation endpoints |
+
+## 🧠 Concepts to Cover
+
+- Local SHAP attribution versus global feature importance.
+- Positive risk contributions versus protective contributions.
+- Deterministic policy rules, guardrails, offer cost, and expected net value.
+- Typed request/response schemas, error handling, and service boundaries.
+- Latency measurement and graceful behavior when artifacts or clients are unavailable.
+
+## 🧰 Expected Artifacts
+
+- `notebooks/04_gmm_personas_and_shap_xai.ipynb`
+- `src/api/schemas.py` and `src/api/main.py`
+- SHAP/NBA reusable backend helpers where needed
+- `Day_07_Action_Log.md` through `Day_09_Action_Log.md`
+- `COMMANDS_RUNBOOK.md` with verified API and local development commands
+
+## ✅ Sprint Gate
+
+Validate explanation consistency, deterministic action behavior, response schemas, unknown-client handling, and measured client-risk endpoint latency. State the test environment and measured result.
+
+---
+
+<div align="center"><img src="../../../assets/footer.svg" alt="FinPulse AI footer" width="100%" /></div>

@@ -99,7 +99,8 @@ The observation cutoff is **T0 = 2026-10-31 23:59:59**. SQL features use observa
 ```text
 finpulse-broking-churn-clv-engine/
 ├── assets/                       # Native SVG banner and footer artwork
-├── docs/                         # Archived SRS and 12-day roadmap
+├── docs/                         # Specifications and daily build journals
+│   └── Daily_Actions/             # Sprint vaults and day-by-day action logs
 ├── data/
 │   ├── raw/                       # Generated Parquet/CSV snapshots
 │   └── warehouse/                 # DuckDB database
@@ -123,7 +124,7 @@ Each working area has a focused README with its purpose, contents, conventions, 
 | Area | Guide |
 | :--- | :--- |
 | Visual identity | [assets](assets/README.md) |
-| Specifications | [docs](docs/README.md) |
+| Specifications & daily build journal | [docs](docs/README.md) · [Daily Actions](docs/Daily_Actions/README.md) |
 | Data snapshots and warehouse | [data](data/README.md) · [raw](data/raw/README.md) · [warehouse](data/warehouse/README.md) |
 | Analysis and artifacts | [notebooks](notebooks/README.md) · [models](models/README.md) |
 | Application source | [src](src/README.md) · [SQL](src/sql/README.md) · [API](src/api/README.md) |
