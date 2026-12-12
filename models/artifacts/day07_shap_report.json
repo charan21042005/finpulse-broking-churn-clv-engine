@@ -1,0 +1,46 @@
+{
+  "artifacts": {
+    "client_csv": "day07_client_shap_explanations.csv",
+    "duckdb_table": "client_shap_explanations"
+  },
+  "client_count": 15000,
+  "diagnostics": {
+    "additivity_passed": true,
+    "additivity_tolerance": 0.0001,
+    "base_value_log_odds": 0.017092587426304817,
+    "calibration_note": "The Day 5 isotonic calibrator is nonlinear. These TreeSHAP values explain the underlying tree margin, not the calibrated probability directly.",
+    "encoded_feature_count": 48,
+    "explained_output": "uncalibrated XGBoost raw margin (log-odds)",
+    "explained_rows": 15000,
+    "maximum_additivity_abs_error": 1.1920928955078125e-06,
+    "mean_additivity_abs_error": 7.755247255166371e-08
+  },
+  "negative_test_count": 2443,
+  "positive_test_count": 478,
+  "project": "FinPulse AI client-level churn explanations",
+  "provenance": "Explanations are computed for all rows. Training explanations are in-sample; validation rows were used for isotonic calibration. The newest signup cohort is the untouched test cohort for evaluation. SHAP explains the base XGBoost raw margin, not the isotonic-calibrated probability.",
+  "test_client_count": 2921,
+  "test_cohort_mean_absolute_shap_by_feature": {
+    "shap__categorical__kyc_segment_Full_Suite_MF": 0.09870925545692444,
+    "shap__numeric__age": 0.02402530610561371,
+    "shap__numeric__avg_inter_trade_gap_days": 0.03274692967534065,
+    "shap__numeric__brokerage_365d_inr": 0.025379911065101624,
+    "shap__numeric__client_tenure_days": 0.030389454215765,
+    "shap__numeric__days_since_last_trade": 0.03316773846745491,
+    "shap__numeric__fno_loss_to_deposit_pct_90d": 0.0453779362142086,
+    "shap__numeric__initial_margin_dep": 0.029655171558260918,
+    "shap__numeric__margin_shortfall_count_90d": 0.03149005398154259,
+    "shap__numeric__max_inter_trade_gap_days": 0.02943269908428192,
+    "shap__numeric__open_ticket_count_90d": 0.02819439209997654,
+    "shap__numeric__portfolio_invested_value_inr": 0.031366534531116486,
+    "shap__numeric__portfolio_unrealized_pnl_pct": 0.035232651978731155,
+    "shap__numeric__turnover_365d_inr": 0.03619309887290001,
+    "shap__numeric__turnover_90d_inr": 0.021212710067629814
+  },
+  "test_cohort_mean_absolute_shap_negative_label": 0.6743963360786438,
+  "test_cohort_mean_absolute_shap_positive_label": 0.7266870141029358,
+  "versions": {
+    "shap": "0.49.1",
+    "xgboost": "3.2.0"
+  }
+}
