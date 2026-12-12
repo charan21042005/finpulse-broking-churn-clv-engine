@@ -28,7 +28,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`04_probability_calibration_and_clv.ipynb`](./04_probability_calibration_and_clv.ipynb) | Isotonic calibration, discounted brokerage CLV, brokerage-at-risk, and nine diagnostic views | **Day 5 complete** |
 | [`05_gmm_personas.ipynb`](./05_gmm_personas.ipynb) | Robust scaling, PCA, GMM model selection, four soft personas, 13 rendered charts, and persisted client scores | **Day 6 complete; BIC prefers larger k** |
 | [`06_shap_explainability_and_nba.ipynb`](./06_shap_explainability_and_nba.ipynb) | TreeSHAP theory, 15,000 client explanations, held-out diagnostics, 12 visualizations, and local waterfall | **Day 7 complete** |
-| [`07_nba_policy_and_roi.ipynb`](./07_nba_policy_and_roi.ipynb) | Deterministic rules, expected-value scenarios, SHAP/persona routing, budget guardrails, and 11 visualizations | **Day 8 complete; uplift is assumption-based** |
+| [`07_nba_policy_and_roi.ipynb`](./07_nba_policy_and_roi.ipynb) | Deterministic rules, expected-value scenarios, SHAP/persona routing, budget guardrails, and 15 visualizations | **Day 8 complete; uplift is assumption-based** |
 
 ## ✍️ Notebook Conventions
 
@@ -64,7 +64,7 @@ TreeSHAP explained the raw XGBoost margin for all 15,000 client rows and persist
 
 ## Day 8 result
 
-The deterministic policy produced 15,000 client decisions and persisted them to DuckDB's `client_nba_recommendations` table. Under the current ₹500 scenario budget, 343 proposed actions were funded at an estimated cost of ₹499.92; 2,728 positive-net candidates were budget-deferred and 1,259 were rejected for non-positive scenario value. The resulting ₹1,137.04 expected net value depends on the report's explicit uplift and cost assumptions and is not measured retention or realized savings. The executed notebook has 16 numbered code cells and 11 visual outputs covering churn/CLV tiers, rule statuses, value/cost scenarios, persona coverage, budget priority, and sensitivity.
+The deterministic policy produced 15,000 client decisions and persisted them to DuckDB's `client_nba_recommendations` table. Under the current ₹500 scenario budget, 343 proposed actions were funded at an estimated cost of ₹499.92; 2,728 positive-net candidates were budget-deferred and 1,259 were rejected for non-positive scenario value. The resulting ₹1,137.04 expected net value depends on the report's explicit uplift and cost assumptions and is not measured retention or realized savings. The expanded executed notebook has 20 numbered, beginner-commented code cells and 15 visual outputs covering the original policy analysis plus decision funnel, funding-rate grid, uplift arithmetic, and candidate value-versus-cost views.
 
 ---
 
