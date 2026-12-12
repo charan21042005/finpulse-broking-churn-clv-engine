@@ -25,6 +25,7 @@ This package contains reusable training workflows for the FinPulse churn and cli
 | [`clv_engine.py`](./clv_engine.py) | Refit the selected estimator on training clients, fit isotonic calibration on validation only, evaluate the untouched test cohort, calculate 12-month discounted brokerage CLV and probability-weighted brokerage-at-risk, and write an aggregate JSON report. |
 | [`segment_clients.py`](./segment_clients.py) | Build point-in-time F&O/SIP behavior features, apply signed/log compression, RobustScaler and 5-component PCA, compare GMM sizes with BIC/AIC/silhouette, score all clients, and persist persona memberships to DuckDB `client_scores`. |
 | [`explain_shap.py`](./explain_shap.py) | Reuse the fitted Day 5 preprocessing and XGBoost tree, calculate TreeSHAP values for all clients, verify raw-margin additivity, translate local drivers, and persist `client_shap_explanations`. |
+| [`nba_engine.py`](./nba_engine.py) | Join scores with local SHAP evidence, apply ordered client-level rules, calculate assumption-based action economics, allocate a finite budget, and persist recommendations plus a versioned report. |
 
 Run the module from the repository root:
 
@@ -33,6 +34,7 @@ Run the module from the repository root:
 .venv\Scripts\python.exe -m src.ml.clv_engine
 .venv\Scripts\python.exe -m src.ml.segment_clients
 .venv\Scripts\python.exe -m src.ml.explain_shap
+.venv\Scripts\python.exe -m src.ml.nba_engine
 ```
 
 ## Evaluation contract
@@ -48,6 +50,10 @@ The current synthetic dataset has one feature observation date and one future la
 Day 5 uses a 10% effective annual discount-rate scenario and repeats trailing 365-day brokerage as twelve equal end-of-month cash flows. Brokerage-at-risk multiplies calibrated 30-day no-trade probability by this 12-month present value; it is a planning proxy, not an intervention-effect or survival model. See the Day 5 action log for equations, worked examples, metrics, and interpretation limits.
 
 Day 6 assigns four probabilistic behavioral personas using five PCA components. It compares `k=2..8`; the four-component silhouette is 0.4101, while BIC is lowest at `k=8`. The workflow records that trade-off and marks rows `train_in_sample`, `validation_in_sample`, or `test` when attaching Day 5 scores to the full `client_scores` table.
+
+## Day 8 decision policy
+
+Day 8 uses a deterministic decision policy rather than fitting a new predictive model. Its uplift and action-cost settings are explicit scenario inputs; the aggregate report separates simulated funded spend from hypothetical totals. See the Day 8 action log and executed notebook for the beginner walkthrough, formulas, budget guardrails, and chart interpretations.
 
 ---
 

@@ -18,6 +18,7 @@ import pandas as pd
 from src.ml.train_churn import ARTIFACT_DIR, WAREHOUSE_PATH
 
 
+# Step 0: Keep policy settings together so reviewers can inspect and version them.
 # Fixed score cutoffs make the churn-tier rules readable and versionable.
 POLICY_VERSION = "day08-v1"
 HIGH_CHURN_PROBABILITY = 0.22
@@ -49,6 +50,7 @@ FNO_SHAP_COLUMNS = [
 ]
 
 
+# Step 1: Read the score and explanation tables and join them at client grain.
 def _load_policy_inputs(warehouse_path: Path) -> pd.DataFrame:
     """Join client scores to their SHAP evidence while preserving one row per client."""
 
@@ -110,6 +112,7 @@ def _load_policy_inputs(warehouse_path: Path) -> pd.DataFrame:
     return policy_frame
 
 
+# Step 2: Convert calibrated probabilities into readable policy bands.
 def assign_churn_tiers(
     churn_probability: pd.Series,
 ) -> pd.Series:
@@ -124,6 +127,7 @@ def assign_churn_tiers(
     return tiers
 
 
+# Step 3: Convert positive client-value estimates into portfolio-relative tiers.
 def assign_clv_tiers(clv_value: pd.Series) -> tuple[pd.Series, dict[str, float]]:
     """Use positive-CLV median and upper-quartile cutoffs and report their values."""
 
@@ -145,6 +149,7 @@ def assign_clv_tiers(clv_value: pd.Series) -> tuple[pd.Series, dict[str, float]]
     }
 
 
+# Step 4: Create the transparent local SHAP signal used by one specialist rule.
 def _assign_fno_shap_signal(frame: pd.DataFrame) -> pd.Series:
     """Sum positive F&O-related SHAP contributions into a transparent local signal."""
 
@@ -153,6 +158,7 @@ def _assign_fno_shap_signal(frame: pd.DataFrame) -> pd.Series:
     return positive_fno_values.sum(axis=1)
 
 
+# Step 5: Apply ordered business conditions and write a reason beside each proposal.
 def _select_proposed_actions(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     """Map tier, persona, holdings, and local F&O evidence to deterministic proposals."""
 
@@ -208,6 +214,7 @@ def _select_proposed_actions(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]
     return proposed, reasons
 
 
+# Step 6: Translate the proposal and its assumptions into per-client scenario values.
 def _estimate_action_economics(frame: pd.DataFrame) -> pd.DataFrame:
     """Calculate scenario benefits and costs for each proposed action."""
 
@@ -260,6 +267,7 @@ def _estimate_action_economics(frame: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
+# Step 7: Rank positive-net proposals and accept only whole actions within the cap.
 def _allocate_campaign_budget(
     economics_frame: pd.DataFrame,
     budget_inr: float,
@@ -321,6 +329,7 @@ def _allocate_campaign_budget(
     return result
 
 
+# Step 8: Orchestrate, verify, and persist the complete client-level policy output.
 def run_nba_workflow(
     warehouse_path: Path = WAREHOUSE_PATH,
     artifact_dir: Path = ARTIFACT_DIR,
@@ -476,6 +485,7 @@ def run_nba_workflow(
     return recommendation_frame, report
 
 
+# Step 9: Provide a beginner-friendly command-line summary for a full batch run.
 def main() -> None:
     """Run Day 8 policy rules and print budget and action summaries."""
 
