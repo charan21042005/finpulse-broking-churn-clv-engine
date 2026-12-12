@@ -40,7 +40,7 @@ Explain each prediction with client-level SHAP drivers, map the evidence to a de
 ## 🧰 Expected Artifacts
 
 - `notebooks/06_shap_explainability_and_nba.ipynb`
-- `notebooks/07_nba_policy_and_roi.ipynb` with 11 rendered charts
+- `notebooks/07_nba_policy_and_roi.ipynb` with 15 rendered charts and 20 numbered code cells
 - `src/ml/explain_shap.py` and `models/artifacts/day07_shap_report.json`
 - `src/ml/nba_engine.py` and `models/artifacts/day08_nba_report.json`
 - [`Day 7 action log`](./Day_07_Action_Log.md) with beginner-first SHAP theory and code walkthrough

@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Day-08_of_12-0891B2?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="Day 8" />
   <img src="https://img.shields.io/badge/Policy-Deterministic-7C3AED?style=for-the-badge" alt="Deterministic action policy" />
   <img src="https://img.shields.io/badge/Budget-Guardrail_Active-16A34A?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Budget guardrail active" />
-  <img src="https://img.shields.io/badge/Notebook-11_Visuals-0891B2?style=for-the-badge&logo=jupyter&logoColor=white" alt="Eleven notebook charts" />
+  <img src="https://img.shields.io/badge/Notebook-15_Visuals-0891B2?style=for-the-badge&logo=jupyter&logoColor=white" alt="Fifteen notebook charts" />
 </p>
 
 ---
@@ -31,12 +31,14 @@
 9. [End-to-end architecture and technology stack](#9-end-to-end-architecture-and-technology-stack)
 10. [Python code walkthrough from inputs to saved recommendations](#10-python-code-walkthrough-from-inputs-to-saved-recommendations)
 11. [Notebook charts: what each view teaches](#11-notebook-charts-what-each-view-teaches)
-12. [Measured results and Day 8 verification](#12-measured-results-and-day-8-verification)
-13. [Reproduce the build](#13-reproduce-the-build)
-14. [Assumptions, boundaries, and responsible use](#14-assumptions-boundaries-and-responsible-use)
-15. [Troubleshooting](#15-troubleshooting)
-16. [Spaced recall and interview practice](#16-spaced-recall-and-interview-practice)
-17. [Day 9 handoff](#17-day-9-handoff)
+12. [One client worked from first principles](#12-one-client-worked-from-first-principles)
+13. [How to read the four new notebook views](#13-how-to-read-the-four-new-notebook-views)
+14. [Measured results and Day 8 verification](#14-measured-results-and-day-8-verification)
+15. [Reproduce the build](#15-reproduce-the-build)
+16. [Assumptions, boundaries, and responsible use](#16-assumptions-boundaries-and-responsible-use)
+17. [Troubleshooting](#17-troubleshooting)
+18. [Spaced recall and interview practice](#18-spaced-recall-and-interview-practice)
+19. [Day 9 handoff](#19-day-9-handoff)
 
 ---
 
@@ -51,7 +53,7 @@
 | **Economics** | `expected retained brokerage = calibrated churn probability × assumed relative uplift × discounted 12M brokerage CLV`. |
 | **Guardrails** | Non-positive expected net value is rejected; funded actions stay within budget; every client receives exactly one final recommendation status. |
 | **Persistence** | DuckDB table `client_nba_recommendations`, local CSV, and aggregate JSON scenario report. |
-| **Notebook** | 16 numbered code cells and 11 chart outputs with explanations. |
+| **Notebook** | 16 original policy code cells plus 4 added teaching visualizations (20 code cells and 15 chart outputs) with explanations. |
 | **Interpretation** | Uplift and contact costs are planning assumptions, not experimentally measured effects. The policy produces a review recommendation, not a promise of retention. |
 
 ### Day 8 build card: Objective → Resource → Lab → Verify → Outcome
@@ -69,7 +71,7 @@
 | File or table | Responsibility |
 | :--- | :--- |
 | [`src/ml/nba_engine.py`](../../../src/ml/nba_engine.py) | Input joins, fixed churn tiers, positive-CLV tiers, ordered rules, cost/value estimates, deterministic budget allocation, persisted outputs. |
-| [`notebooks/07_nba_policy_and_roi.ipynb`](../../../notebooks/07_nba_policy_and_roi.ipynb) | Beginner-first explanations, rule inspection, expected-value examples, sensitivity analysis, and 11 executed charts. |
+| [`notebooks/07_nba_policy_and_roi.ipynb`](../../../notebooks/07_nba_policy_and_roi.ipynb) | Beginner-first explanations, rule inspection, expected-value examples, sensitivity analysis, and 15 executed charts. |
 | DuckDB `client_nba_recommendations` | One recommendation and explanation/economics record per scored client. |
 | [`models/artifacts/day08_nba_report.json`](../../../models/artifacts/day08_nba_report.json) | Scenario assumptions, thresholds, action counts, budget totals, and output metadata. |
 | `models/artifacts/day08_nba_recommendations.csv` | Full local row-level recommendation export; generated locally. |
@@ -319,10 +321,10 @@ For the example above, if action cost is `₹5.50`:
 gross expected retained brokerage = ₹16.00
 estimated action cost              = ₹5.50
 expected net value                 = ₹10.50
-expected ROI ratio                 = ₹10.50 / ₹5.50 ≈ 1.91
+expected ROI ratio                 = ₹10.50 / ₹5.50 ≈ 2.60
 ```
 
-That ratio is net scenario value divided by estimated cost. It can be written as `1.91` or `191%`, but it is not a measured investment return. It relies on the hypothetical uplift.
+That ratio is net scenario value divided by estimated cost. It can be written as `2.60` or `191%`, but it is not a measured investment return. It relies on the hypothetical uplift.
 
 ### 6.6 Action-specific uplift settings
 
@@ -428,7 +430,7 @@ flowchart TD
 | Artifact | Purpose | Version-control behavior |
 | :--- | :--- | :--- |
 | `src/ml/nba_engine.py` | Reusable deterministic decision and budget workflow. | Tracked source. |
-| `notebooks/07_nba_policy_and_roi.ipynb` | Executed, commented learning document with 11 visual outputs. | Tracked. |
+| `notebooks/07_nba_policy_and_roi.ipynb` | Executed, commented learning document with 15 visual outputs and 20 numbered code cells. | Tracked. |
 | `client_nba_recommendations` | Queryable row-level recommendations in DuckDB. | Local generated warehouse is ignored. |
 | `day08_nba_recommendations.csv` | Local full client export. | Generated CSV is ignored. |
 | `day08_nba_report.json` | Aggregate thresholds, assumptions, counts, spend, and scenario values. | Aggregate JSON is tracked. |
@@ -526,7 +528,7 @@ This matters because summing every proposal's estimated cost and calling it camp
 
 ## 11. Notebook charts: what each view teaches
 
-The executed notebook includes **11 chart outputs**. The first group explains portfolio segments and guardrails; the later views explain economics and uncertainty.
+The executed notebook now includes **15 chart outputs**: the original 11 policy views plus four additional teaching views. The first group explains portfolio segments and guardrails; the later views explain economics and uncertainty.
 
 | # | Visualization | What to inspect | Careful interpretation |
 | :---: | :--- | :--- | :--- |
@@ -541,6 +543,10 @@ The executed notebook includes **11 chart outputs**. The first group explains po
 | 9 | Uplift-assumption sensitivity | Funded rows and value scenario as assumed uplift changes. | More optimism can alter policy decisions; it does not measure response. |
 | 10 | Budget sensitivity | Funded count and net-value scenario under alternative caps. | Helps compare policy settings, not authorize expenditure. |
 | 11 | One funded client's value-cost bridge | Gross scenario value, assumed action cost, and net value. | Illustrates arithmetic for one row; not a representative client. |
+| 12 | Client decision funnel | Counts passing proposal, positive-net, and budget gates. | Counts are policy stages, not customer outcomes. |
+| 13 | Funded share by churn x CLV tier | Funding percentages plus funded/total counts by grid cell. | Rates depend on the shared budget and current costs. |
+| 14 | Relative uplift vs absolute probability reduction | Shows `p * u` at different baseline probabilities. | Curves visualize assumptions, not measured uplift. |
+| 15 | Positive-net candidate value vs cost | Separates funded from budget-deferred eligible candidates. | Positive net does not guarantee affordability. |
 
 ### Visual reading order
 
@@ -550,12 +556,138 @@ The executed notebook includes **11 chart outputs**. The first group explains po
 4. Use Charts 6–8 to check persona routing and the local F&O evidence.
 5. Use Charts 9–10 to test how fragile the decision list is to assumptions.
 6. Use Chart 11 to manually audit one funded record from benefit through cost to net.
+7. Use Charts 12-15 to trace the gates, compare tier funding shares, learn the uplift equation, and inspect affordable candidates.
 
 Every chart has labeled axes, units, legends where needed, and a Markdown interpretation immediately after the code that creates it.
 
 ---
 
-## 12. Measured results and Day 8 verification
+## 12. One client worked from first principles
+
+The formulas become easier to understand when we follow one fictional client all the way through the pipeline. These values are chosen for teaching; they are not an additional row from the production-like synthetic cohort.
+
+### 12.1 Begin with the prediction
+
+Suppose the calibrated churn classifier assigns a client `p = 0.30`. Read this as: among comparable examples under the model's calibration conditions, an estimated 30 out of 100 would meet the project's defined forward inactivity label. It does **not** mean this named client has a 30% certainty of closing an account, nor does it tell us what a retention call will do.
+
+The policy uses fixed bands:
+
+| Example score | Tier | Why |
+| :---: | :--- | :--- |
+| `0.159` | Low | It is below the moderate cutoff `0.16`. |
+| `0.160` | Moderate | The boundary is inclusive. |
+| `0.219` | Moderate | It has not reached `0.22`. |
+| `0.220` | High | The high boundary is inclusive and takes precedence. |
+
+A threshold turns a continuous number into a category so a rule can be read and acted on. Information is lost at the boundary: `0.219` and `0.220` receive different labels despite nearly identical scores. That is why the raw probability stays in the output alongside the tier. The tier is an operational convenience, not new model evidence.
+
+### 12.2 Add business value without confusing it with risk
+
+Assume the client's discounted 12-month brokerage CLV scenario is `V = INR 120`. Churn probability and CLV answer different questions:
+
+- `p = 0.30`: how likely is the modeled inactivity label?
+- `V = INR 120`: what is the estimated brokerage value under Day 5's run-rate and discounting assumptions?
+
+A client can have high probability and low value, low probability and high value, or any combination. Combining the two only happens when the policy explicitly computes an expected-value expression. Keeping both columns separate helps an RM understand whether a rule reacted to risk, value, or both.
+
+### 12.3 Convert relative uplift into a probability scenario
+
+Suppose an action has an assumed relative retention uplift `u = 0.20`. The scenario says that the action reduces the baseline churn probability by 20% *of that baseline*:
+
+```text
+absolute probability reduction = p * u
+                               = 0.30 * 0.20
+                               = 0.06
+
+scenario probability after action = p - (p * u)
+                                  = 0.30 - 0.06
+                                  = 0.24
+```
+
+So the assumed decrease is six percentage points, from 30% to 24%. It is **not** a decrease from 30% to 10%. This distinction between a relative percentage and a percentage-point change is important whenever a business estimate is translated into probability arithmetic.
+
+### 12.4 Translate the scenario probability change into rupees
+
+Under the policy's simplified expected-value model:
+
+```text
+gross expected retained brokerage = p * u * V
+                                   = 0.30 * 0.20 * INR 120
+                                   = INR 7.20
+```
+
+Why multiply? `p * u` is the assumed probability reduction; `V` is the brokerage value associated with the modeled client value horizon. The result is an expected amount across repeated comparable scenarios under the assumptions. It is not a prediction that this one client will produce exactly INR 7.20 more brokerage.
+
+Suppose a portfolio review has assumed contact cost `C = INR 2.00`:
+
+```text
+expected net value = gross expected retained brokerage - action cost
+                   = INR 7.20 - INR 2.00
+                   = INR 5.20
+
+net value per rupee of cost = INR 5.20 / INR 2.00
+                            = 2.60
+```
+
+This policy's `expected_roi` field is the last ratio: scenario net value divided by estimated action cost. In this notebook, `expected_roi = expected_net_value_inr / estimated_action_cost_inr`; it is a scenario ratio, not measured campaign performance. A value of `2.60` means the scenario net amount is INR 2.60 for each modeled rupee of action cost. It does not mean a realized 260% campaign return.
+
+### 12.5 Decide whether the action is eligible
+
+The client passes the economic screen because `INR 5.20 > 0`. If gross value had been `INR 1.80` against a `INR 2.00` cost, the net would be `-INR 0.20`; the policy would mark it `non_positive_net_value` and would not let it compete for the campaign budget.
+
+This is a *screen under assumptions*. If the uplift assumption changes, the same client can cross the zero-net boundary. The notebook therefore varies the uplift assumptions and shows how the candidate set changes. That sensitivity analysis helps reveal dependency on the assumption; it does not make the assumption more empirically true.
+
+### 12.6 Apply the shared budget
+
+Assume the portfolio has a `INR 500` scenario cap and this client is ranked among the next candidates. The allocator accepts the action only if its whole `INR 2` cost fits in the remaining balance. If only `INR 1.50` remains, it defers the client even though the action had positive scenario value. The policy does not partially fund a call or split one client's offer into fractional units.
+
+The status therefore answers a narrower question than the proposed action:
+
+- `funded`: the rule matched, the modeled net was positive, and the action fit in the simulated budget;
+- `budget_deferred`: the rule matched and net was positive, but the remaining simulated cap could not cover the whole cost;
+- `non_positive_net_value`: the proposal failed its scenario value screen;
+- `monitor`: no outreach rule matched.
+
+Funded describes a row selected by this local simulation. It must not be communicated as a real customer contact, approved offer, accounting entry, or completed campaign.
+
+### 12.7 Why the expected-value equation is only a first model
+
+A more complete decision model might include treatment response, action costs, margin impact, service capacity, customer preferences, legal constraints, and uncertainty in the estimated effects. Day 8 deliberately uses a simple equation so each assumption is visible and the flow is teachable. The equation is useful as a *policy prototype* because it exposes the quantities required for a stronger model; it is not evidence that the intervention works.
+
+The conceptual quantity we would like to know is the treatment effect for a client: the difference between that client's outcome if offered an action and the same client's outcome if not offered. In ordinary data, only one of those outcomes is observed. The missing alternate outcome is called the counterfactual. Random assignment can estimate an average effect across groups; it does not reveal both individual outcomes for the same person. This is why an observed churn classifier and a policy uplift number must remain distinct.
+
+## 13. How to read the four new notebook views
+
+The notebook adds four charts after the first sensitivity views. Each one answers a question that a single portfolio total cannot answer.
+
+| New view | Question it answers | Reading guide | What not to infer |
+| :--- | :--- | :--- | :--- |
+| Client decision funnel | How many rows remain after proposal, positive-net, and funding gates? | Read the decreasing counts from all clients through funded candidates. | A decline at a gate is not a measured treatment failure. |
+| Funded share by churn x CLV tier | What fraction of each tier cell made it into the budget? | Each cell shows funded percentage and funded/total count; color is the rate. | A low rate does not mean a persona or tier has a low causal response. |
+| Relative uplift vs absolute change | How does `p * u` vary with baseline risk? | Each line is an assumption; a 30% baseline and 20% relative uplift gives six percentage points. | The curve is not trained or estimated from campaign results. |
+| Positive-net candidate value vs cost | Which positive candidates were selected or deferred? | Funded points are distinguished from positive-net budget deferrals. | A point above break-even does not guarantee that the policy can afford it. |
+
+### Reading the funnel chart carefully
+
+The first stage is all scored clients, including people who receive the default monitor action. The second counts only rows with a non-monitor proposal. The third counts funded plus budget-deferred rows, because both categories passed the positive-net gate. The fourth counts only clients accepted by the allocation loop. This makes the rule, economics, and budget stages explicit. It also helps catch a logic bug: later stages should not have more clients than their upstream stage.
+
+### Reading the funded-share heatmap carefully
+
+The notebook displays the rate and its numerator/denominator together. For example, a cell label such as `4.0%` on the first line and `2 / 50` on the second means two of the 50 clients in that risk/value cell were funded. The rates are affected by the global campaign cap and the within-cell cost mix. The same tier cell could have a different funding rate under a different budget or action cost scenario.
+
+### Reading the uplift teaching curve carefully
+
+The x-axis is the starting probability; the y-axis is the absolute reduction. Since the assumed reduction is `p * u`, all curves begin at `(0, 0)` and rise linearly. At a fixed baseline, a larger relative uplift gives a larger assumed probability change. This visualization is intentionally mathematical rather than empirical: it teaches how the configured parameter is interpreted.
+
+### Reading the value-versus-cost candidate view carefully
+
+The chart filters out monitor rows and non-positive net proposals. Its vertical value is **net** value after estimated action cost. Points can still remain unfunded because the budget is a shared constraint. The greedy allocator ranks on expected net per unit cost, then net value, then client ID as a stable tie-break. A scatter plot is useful for spotting clusters and outliers, but the exact chosen set should always be reconciled with the exported `budget_rank` and final status columns.
+
+### Visual design and reproducibility
+
+Every chart now follows the notebook convention: a numbered code cell creates a plot; the following Markdown cell explains its axes, interpretation, and limitation. All amounts are labeled in INR, probability axes are formatted as percentages where the chart is about probability, and the same category order is used for tier grids. Re-execution from the top uses saved upstream tables and the same policy workflow rather than a hand-maintained plot-only result.
+
+## 14. Measured results and Day 8 verification
 
 The build ran against 15,000 joined client score/explanation rows. The exact current results are stored in `models/artifacts/day08_nba_report.json`; the table below describes the workflow gate rather than implying the assumed value is realized.
 
@@ -583,7 +715,7 @@ The total expected value of funded rows is computed under the uplift assumptions
 
 ---
 
-## 13. Reproduce the build
+## 15. Reproduce the build
 
 Run commands from the repository root in PowerShell after Days 2–7 have produced the warehouse, score table, and SHAP table.
 
@@ -606,7 +738,7 @@ If the DuckDB tables are absent, run the Day 6 segmentation and Day 7 explainabi
 
 ---
 
-## 14. Assumptions, boundaries, and responsible use
+## 16. Assumptions, boundaries, and responsible use
 
 - Churn probability is calibrated for the project's defined synthetic no-trade label, not verified account closure.
 - Day 5 CLV is a discounted historical run-rate scenario, not a survival-model forecast.
@@ -627,7 +759,7 @@ A simple randomized controlled campaign could randomly assign eligible, consente
 
 ---
 
-## 15. Troubleshooting
+## 17. Troubleshooting
 
 | Symptom | Likely cause | What to check |
 | :--- | :--- | :--- |
@@ -642,7 +774,7 @@ A simple randomized controlled campaign could randomly assign eligible, consente
 
 ---
 
-## 16. Spaced recall and interview practice
+## 18. Spaced recall and interview practice
 
 1. How is an NBA rule engine different from the Day 5 churn classifier?
 2. Why can a high churn probability still lead to monitor/no action?
@@ -651,7 +783,7 @@ A simple randomized controlled campaign could randomly assign eligible, consente
 5. Why do we calculate action cost before budget allocation?
 6. Why is local F&O SHAP evidence more specific than global importance for the F&O action?
 7. Why are negative-net and budget-deferred statuses separate?
-8. What does the `1.91` ROI ratio in the worked example mean?
+8. What does the `2.60` ROI ratio in the worked example mean?
 9. Why does the greedy budget allocator not guarantee a globally optimal action set?
 10. What does a zero campaign budget do?
 11. Why does a zero CLV client remain in the Low value tier?
@@ -667,7 +799,7 @@ A simple randomized controlled campaign could randomly assign eligible, consente
 5. A positive rule proposal can cost more than its expected scenario benefit; budget should only be spent on positive-net candidates.
 6. Local SHAP describes a particular client's tree score; global importance is an across-client average.
 7. One has bad scenario economics, the other has positive scenario economics but cannot fit remaining funds.
-8. Net scenario value is about 1.91 times the assumed action cost; it is not observed return.
+8. Net scenario value is about 2.60 times the assumed action cost; it is not observed return.
 9. It ranks candidates by net value per cost and accepts whole actions; different indivisible costs can make another combination yield a larger total.
 10. No action is funded; positive-net proposals are marked budget-deferred.
 11. CLV tiers are computed among positive values, and zero always starts Low.
@@ -677,7 +809,7 @@ A simple randomized controlled campaign could randomly assign eligible, consente
 
 ---
 
-## 17. Day 9 handoff
+## 19. Day 9 handoff
 
 Day 9 will expose saved client scores, explanations, personas, and NBA decisions through typed FastAPI responses. The response should include the proposed/final action, status, reason, estimated cost, expected net value, policy assumptions, and model-data provenance. It must distinguish a funded simulation from an executed customer contact and return a clear response when a client ID is unknown.
 
