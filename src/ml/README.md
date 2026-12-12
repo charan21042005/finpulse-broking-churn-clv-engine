@@ -24,6 +24,7 @@ This package contains reusable training workflows for the FinPulse churn and cli
 | [`train_churn.py`](./train_churn.py) | Load the 38-feature DuckDB ABT, create signup-date cohorts, preprocess fields inside pipelines, compare logistic/LightGBM/XGBoost candidates, calculate capacity metrics, and save a metrics report plus fitted model. |
 | [`clv_engine.py`](./clv_engine.py) | Refit the selected estimator on training clients, fit isotonic calibration on validation only, evaluate the untouched test cohort, calculate 12-month discounted brokerage CLV and probability-weighted brokerage-at-risk, and write an aggregate JSON report. |
 | [`segment_clients.py`](./segment_clients.py) | Build point-in-time F&O/SIP behavior features, apply signed/log compression, RobustScaler and 5-component PCA, compare GMM sizes with BIC/AIC/silhouette, score all clients, and persist persona memberships to DuckDB `client_scores`. |
+| [`explain_shap.py`](./explain_shap.py) | Reuse the fitted Day 5 preprocessing and XGBoost tree, calculate TreeSHAP values for all clients, verify raw-margin additivity, translate local drivers, and persist `client_shap_explanations`. |
 
 Run the module from the repository root:
 
@@ -31,6 +32,7 @@ Run the module from the repository root:
 .venv\Scripts\python.exe -m src.ml.train_churn
 .venv\Scripts\python.exe -m src.ml.clv_engine
 .venv\Scripts\python.exe -m src.ml.segment_clients
+.venv\Scripts\python.exe -m src.ml.explain_shap
 ```
 
 ## Evaluation contract

@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-7C3AED?style=flat-square" alt="SHAP" />
-  <img src="https://img.shields.io/badge/Status-Days_4--6_Built-16A34A?style=flat-square" alt="Days 4 through 6 built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--7_Built-16A34A?style=flat-square" alt="Days 4 through 7 built" />
 </p>
 
 ---
@@ -35,6 +35,8 @@ Store model outputs produced by the notebooks, including serialized estimators a
 | `artifacts/day06_persona_pipeline.joblib` | RobustScaler, PCA, four-component GMM, and persona-name mapping; generated locally |
 | `artifacts/day06_persona_profiles.csv` | Mean/median behavioral profiles for the four personas; generated locally and ignored |
 | `artifacts/day06_client_scores.csv` | Full synthetic client score export; generated locally and ignored |
+| `artifacts/day07_shap_report.json` | Full-population SHAP additivity check, held-out cohort coverage, and mean absolute feature attribution summary |
+| `artifacts/day07_client_shap_explanations.csv` | Complete 15,000-row attribution export; generated locally and ignored |
 
 ## 🔐 Reproducibility
 
