@@ -27,7 +27,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`03_churn_modeling_and_clv.ipynb`](./03_churn_modeling_and_clv.ipynb) | Student-style supervised churn benchmark, chronological cohorts, class imbalance, PR metrics, and feature importance | **Day 4 benchmark complete; roadmap gates unmet** |
 | [`04_probability_calibration_and_clv.ipynb`](./04_probability_calibration_and_clv.ipynb) | Isotonic calibration, discounted brokerage CLV, brokerage-at-risk, and nine diagnostic views | **Day 5 complete** |
 | [`05_gmm_personas.ipynb`](./05_gmm_personas.ipynb) | Robust scaling, PCA, GMM model selection, four soft personas, 13 rendered charts, and persisted client scores | **Day 6 complete; BIC prefers larger k** |
-| [`06_shap_explainability_and_nba.ipynb`](./06_shap_explainability_and_nba.ipynb) | TreeSHAP theory, 15,000 client explanations, held-out diagnostics, seven visualizations, and local waterfall | **Day 7 complete** |
+| [`06_shap_explainability_and_nba.ipynb`](./06_shap_explainability_and_nba.ipynb) | TreeSHAP theory, 15,000 client explanations, held-out diagnostics, 12 visualizations, and local waterfall | **Day 7 complete** |
 
 ## ✍️ Notebook Conventions
 
@@ -59,7 +59,7 @@ The executed Day 6 notebook created four GMM personas for 15,000 clients and per
 
 ## Day 7 result
 
-TreeSHAP explained the raw XGBoost margin for all 15,000 client rows and persisted the full encoded-feature contributions plus readable positive/protective drivers to DuckDB's `client_shap_explanations` table. The newest signup cohort contains 2,921 held-out clients and is used for population diagnostic charts. Maximum absolute additivity error was 0.0000011921, below the 0.0001 gate. The executed notebook includes 13 commented code cells and seven chart outputs: global importance, beeswarm, feature-dependence panels, held-out label comparison, a local waterfall, additivity error, and margin/probability distributions. Explanations are in raw log-odds before Day 5 isotonic calibration; the action log explains the distinction and the underlying Shapley math.
+TreeSHAP explained the raw XGBoost margin for all 15,000 client rows and persisted the full encoded-feature contributions plus readable positive/protective drivers to DuckDB's `client_shap_explanations` table. The newest signup cohort contains 2,921 held-out clients and is used for population diagnostic charts. Maximum absolute additivity error was 0.0000011921, below the 0.0001 gate. The executed notebook includes 18 beginner-commented code cells and 12 chart outputs: global importance, beeswarm, source-feature dependence and outcome distributions, persona attribution heatmap, held-out label comparison, a local waterfall, additivity error, raw/calibrated score comparison, cohort attribution magnitude, and margin distributions. Explanations are in raw log-odds before Day 5 isotonic calibration; the action log explains the distinction and the underlying Shapley math.
 
 ---
 
