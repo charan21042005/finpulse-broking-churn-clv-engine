@@ -26,7 +26,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`02_sql_feature_engineering_eda.ipynb`](./02_sql_feature_engineering_eda.ipynb) | Student-style SQL CTE/window walkthrough, 38-feature ABT verification, RFM, and visual EDA | **Day 3 complete** |
 | [`03_churn_modeling_and_clv.ipynb`](./03_churn_modeling_and_clv.ipynb) | Student-style supervised churn benchmark, chronological cohorts, class imbalance, PR metrics, and feature importance | **Day 4 benchmark complete; roadmap gates unmet** |
 | [`04_probability_calibration_and_clv.ipynb`](./04_probability_calibration_and_clv.ipynb) | Isotonic calibration, discounted brokerage CLV, brokerage-at-risk, and nine diagnostic views | **Day 5 complete** |
-| [`05_gmm_personas.ipynb`](./05_gmm_personas.ipynb) | Robust scaling, PCA, GMM model selection, four soft personas, and persisted client scores | **Day 6 complete; BIC prefers larger k** |
+| [`05_gmm_personas.ipynb`](./05_gmm_personas.ipynb) | Robust scaling, PCA, GMM model selection, four soft personas, 13 rendered charts, and persisted client scores | **Day 6 complete; BIC prefers larger k** |
 | `06_shap_explainability_and_nba.ipynb` | Churn explanation and human-reviewed action policy | Planned for Day 7 |
 
 ## ✍️ Notebook Conventions
@@ -55,7 +55,7 @@ Isotonic calibration reduced held-out Brier score from 0.2398 to 0.1365, passing
 
 ## Day 6 result
 
-The executed Day 6 notebook created four GMM personas for 15,000 clients and persisted soft memberships, calibrated churn probability, brokerage CLV, and brokerage-at-risk to DuckDB's `client_scores` table. The four-component silhouette was 0.4101, above the 0.35 reference. BIC continued to decrease through `k=8`, so the chosen four-group solution follows the roadmap taxonomy rather than the BIC minimum. The action log explains the trade-off, feature derivations, PCA and GMM math, and limitations.
+The executed Day 6 notebook created four GMM personas for 15,000 clients and persisted soft memberships, calibrated churn probability, brokerage CLV, and brokerage-at-risk to DuckDB's `client_scores` table. It runs 16 code cells and renders 13 chart outputs covering PCA, model-selection diagnostics, persona profiles, behavioral distributions, SIP participation, membership certainty, aggregate churn comparison, and brokerage-at-risk. The four-component silhouette was 0.4101, above the 0.35 reference. BIC continued to decrease through `k=8`, so the chosen four-group solution follows the roadmap taxonomy rather than the BIC minimum. The action log explains the trade-off, how to read each chart, feature derivations, PCA and GMM math, and limitations.
 
 ---
 

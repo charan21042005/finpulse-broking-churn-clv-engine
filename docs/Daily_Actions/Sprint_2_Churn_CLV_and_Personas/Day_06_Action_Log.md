@@ -131,6 +131,8 @@ The 32 clustering measures cover the following themes:
 | Support | `open_ticket_count_90d`, `escalated_ticket_count_90d` | Historical support workload and escalation counts. |
 | Recent direction | `mom_order_velocity_change_pct` | Percentage change in current versus previous month execution volume. |
 
+The complete column contract is `CLUSTER_FEATURES` at the top of the Python module. The table groups representative fields to keep the domain explanation readable; it does not imply that unlisted members of `CLUSTER_FEATURES` are omitted. The input contains 30 numerical ABT behavior fields plus F&O share and SIP AUM, for 32 clustering dimensions before PCA.
+
 Age, tenure, acquisition channel, city tier, income band, initial deposit, RM assignment flag, identifiers, and label are excluded. The goal is to find behavioral groups instead of groups that primarily reflect demographic or account setup columns. The four Day 5 risk/value outputs are added to the table after clustering, so they can later be compared with personas without influencing the persona boundaries.
 
 ### 3.3 F&O execution share
@@ -185,6 +187,12 @@ Negative inputs remain negative, zero remains zero, and positive inputs remain p
 
 Scaling and logs do not remove correlation, data errors, label drift, or poor feature choices. A robust scaling object is fitted on the full client population because Day 6 is descriptive segmentation of that current population. For a prospective deployment, the scaler and PCA would be frozen on a defined development cohort and used unchanged for later clients; refitting them changes the meaning of the persona geometry.
 
+### 4.5 A small RobustScaler example
+
+Suppose four clients have order counts `[1, 2, 4, 100]`. The median is `3`; the 25th and 75th percentiles are approximately `1.75` and `28`, so the IQR is approximately `26.25`. Robust-scaled values are approximately `[-0.076, -0.038, 0.038, 3.695]`. The largest client remains far from the others, as it should, but it does not set the center and scale for every other row as strongly as a mean and standard deviation can. Applying `log1p` first compresses that extreme further.
+
+If a feature's IQR is zero because most clients share one value, there is no typical spread to divide by. Scikit-learn handles a zero scale safely; the common-value rows then contribute little variation on that axis. A feature can still matter for the minority of clients whose value differs.
+
 ---
 
 ## 5. PCA from first principles
@@ -212,6 +220,12 @@ The explained-variance ratio for component `j` is `lambda_j / sum(lambda)`. The 
 A full-covariance GMM in `d` dimensions estimates `d(d+1)/2` covariance values per component. At `d=32`, each component needs 528 covariance terms. At `d=5`, it needs 15. Reducing dimensions can make the mixture easier to fit, reduce redundant correlations, and lower the number of parameters. It also loses information, which is why the explained-variance chart is part of the notebook.
 
 The five components are selected by the build plan, not by a proof that five is the uniquely correct dimension. Future work could compare reconstruction error, stability, and downstream usefulness for other dimensions.
+
+### 5.4 A two-feature projection example
+
+Suppose scaled trade frequency and brokerage are strongly correlated. PCA may make its first axis point along a direction similar to `(trade_frequency + brokerage)`, capturing their shared “overall activity/value” movement. A second axis may point roughly along `(trade_frequency - brokerage)`, distinguishing clients who execute frequently but generate lower brokerage per execution from clients who execute less often but generate more. The actual coefficients are learned from all 32 input features, so this small example is intuition rather than an interpretation of a specific component loading.
+
+The notebook charts all five explained-variance ratios. Its client scatter shows only PC1 and PC2 because a flat chart has two axes. The GMM uses all five; overlap in the displayed projection does not prove overlap in five-dimensional model space.
 
 ---
 
@@ -251,6 +265,18 @@ EM finds a local optimum, not necessarily the best possible global solution. `n_
 ### 6.4 Hard persona versus soft persona
 
 For a compact table or chart, `cluster_id = argmax_k(r_ik)` chooses the most probable component. That is a **hard assignment**. It is convenient, but it hides uncertainty. Day 6 therefore stores both `cluster_id`/`persona_name` and the four `persona_probability_0` through `_3` columns. A future action policy can defer action or request human review when membership is ambiguous, instead of pretending every client fits one label perfectly.
+
+### 6.5 Why use full covariance?
+
+`covariance_type="full"` gives every Gaussian its own covariance matrix. In five dimensions that matrix has 15 unique entries and can represent a tilted ellipsoid whose component axes are correlated. A diagonal covariance would assume independence between axes inside each component; a spherical covariance would restrict the component to a round shape. Full covariance is flexible and matches the roadmap, but it estimates more parameters, which is why BIC's complexity penalty matters.
+
+`reg_covar=1e-5` adds a small positive value to each covariance diagonal. A covariance matrix must be invertible for Gaussian-density calculations. If a component becomes too narrow or two dimensions become nearly dependent, the matrix can be numerically singular. Regularization stabilizes the computation; it is not a financial assumption.
+
+### 6.6 EM in a tiny example
+
+Imagine two components and a client between their centers. An E-step could assign responsibilities `[0.65, 0.35]` using the current mixture weights and Gaussian densities. In the M-step, that client contributes 0.65 of a row to the first weighted mean and 0.35 to the second. All rows contribute fractional weights this way. The algorithm updates mixture proportions, means, and covariances, then recalculates the memberships on the next E-step.
+
+This is different from hard k-means fitting, which immediately commits a row to one centroid. GMM retains uncertainty during its parameter updates. Day 6 still writes the most likely persona for convenient SQL grouping, while retaining all four posterior values so downstream work does not lose that uncertainty.
 
 ---
 
@@ -300,6 +326,32 @@ The observed profile summary is:
 The SIP-holder share is relatively similar across the groups (about 33–36%), so SIP ownership is a useful profile column but is not a strong differentiator in these four assignments. The “Balanced Retail” name is intentionally broad. The two active groups also have similar average trade counts; their F&O mix and other profile columns should be reviewed alongside the names rather than relying on one number.
 
 The four-group solution remains the chosen deliverable because the roadmap explicitly asks for four actionable personas, it exceeds the silhouette reference in this representation, and the resulting group profiles can be interpreted. The appropriate conclusion is “four is a useful fixed business taxonomy in this build, while BIC suggests evaluating more components,” not “all model-selection metrics prove four is optimal.”
+
+### 7.5 Full diagnostic table: what changes as k grows?
+
+| Components `k` | BIC (lower is preferred) | Sampled silhouette (higher is preferred) | EM converged | What the comparison shows |
+| ---: | ---: | ---: | :---: | :--- |
+| 2 | 311,599.78 | 0.4343 | Yes | A two-group approximation leaves substantial fit improvement for additional components. |
+| 3 | 170,392.95 | 0.3878 | Yes | BIC improves sharply; geometric separation on the fixed sample is moderate. |
+| 4 | 135,968.95 | 0.4101 | Yes | Requested business solution; silhouette passes 0.35 but BIC is not minimized here. |
+| 5 | 124,791.59 | 0.4046 | Yes | BIC improves again, while sampled silhouette is close to the four-group result. |
+| 6 | 122,056.33 | 0.5013 | Yes | Highest sampled silhouette in this tested range; still not an external usefulness test. |
+| 7 | 109,995.49 | 0.4761 | Yes | BIC keeps improving; silhouette falls slightly from six. |
+| 8 | 95,172.84 | 0.4113 | Yes | Lowest tested BIC at the upper boundary, so the search range may need extension. |
+
+The silhouette does not have to rise monotonically with `k`: adding a component can split a group in a way that improves likelihood but creates less separated hard assignments. BIC and silhouette answer different questions. The values are evidence to discuss, not a contest in which one metric certifies the personas as “true.”
+
+### 7.6 Worked silhouette example
+
+Imagine a client whose average distance to members of the assigned group is `a(i)=0.40`, while the closest alternative group's average distance is `b(i)=0.70`. Then:
+
+`s(i) = (0.70 - 0.40) / max(0.40, 0.70) = 0.30 / 0.70 ≈ 0.429`
+
+That client is closer to its assigned group than to the nearest alternative. If `a(i)=0.70` and `b(i)=0.65`, then `s(i)=(0.65-0.70)/0.70≈-0.071`, which flags a point that may fit another group better. The report gives the average for the sampled clients; it does not mean every client has a score of 0.4101.
+
+### 7.7 Worked BIC intuition
+
+Suppose a candidate model's negative twice log-likelihood improves by 1,000 points when one component is added. If the new component adds 21 free parameters in this five-dimensional full-covariance setup, the BIC penalty increases by approximately `21 * log(15,000) ≈ 202` points. The net BIC would fall by about `1,000 - 202 = 798`, so the added component is rewarded. If likelihood improves by only 100 points, the same parameter increase would make BIC rise by approximately 102 points, and the simpler model would be preferred. This is the practical meaning of fit improvement balanced against model complexity.
 
 ---
 
@@ -411,6 +463,52 @@ The current synthetic warehouse contains 15,000 clients. The final Day 6 run rec
 - F&O share counts execution records, not notional value or unique submitted orders.
 - No experiment measures whether contacting a persona changes churn, brokerage, or customer satisfaction.
 - Churn score values outside the final test cohort are in-sample for some model stages; `score_cohort_role` preserves that distinction.
+
+---
+
+## 12. Run commands and reproduce
+
+## 11.1 Notebook visualization guide: reading today's charts
+
+The Day 6 notebook is an analysis companion to the reusable Python workflow. Its visualizations are intended to answer different questions: whether the inputs overlap, how groups differ on interpretable measures, whether the soft assignments are decisive, and how persona segments relate to the later churn/value scores. A chart is evidence about the synthetic build; it is not proof that these exact groups exist in a live brokerage population.
+
+The executed notebook contains **16 code cells and 13 rendered chart outputs**. It retains the initial PCA, mixture diagnostics, and persona overview views, then adds five targeted views. Read these in sequence rather than treating any single plot as a verdict.
+
+| View | Question it answers | How to read it | What it cannot establish |
+| :--- | :--- | :--- | :--- |
+| Explained variance by principal component | How much scaled input variation survives the five-dimensional projection? | Each bar is one component's share; the cumulative line reaches about **89.2%** at PC5. | High retained variance does not guarantee that the components are useful business dimensions or that low-variance signals are unimportant. |
+| Client projection on PC1 and PC2 | Do assignments look separated in the first two directions? | Each point is a client, colored by its most likely component. Overlap is expected because the model fits five dimensions. | A 2D projection cannot show all five-dimensional distances; apparent overlap is not enough to reject a component. |
+| BIC, AIC, and sampled silhouette across `k` | Do complexity-sensitive fit and geometric separation prefer the same group count? | Lower BIC/AIC is preferred within the compared range; higher silhouette means more separated hard labels on the fixed sample. | Neither criterion validates business actionability, and the sample silhouette is not a causal or external quality score. |
+| Persona population/profile views | How large are groups and how do their mean behavior measures compare? | Counts/shares communicate reach; profile values show the behavior used to describe the groups. | The names are human-readable summaries assigned after fitting, not target labels learned by the GMM. |
+| Spearman feature-correlation heatmap | Which selected inputs move together monotonically? | Values near +1 move in the same rank order; values near -1 move in opposite rank order; near zero indicates weak monotonic association. | Correlation does not imply causation, and a small heatmap subset is not a full feature audit. |
+| Per-persona behavior boxplots | How wide and skewed are recency, trade counts, F&O share, and SIP AUM within each group? | The median line and interquartile box describe the middle half; whiskers/outliers show spread. SIP AUM is plotted as `log1p` to keep long tails readable. | Outliers are not necessarily errors; boxplots hide detailed multimodality and use an axis transform for SIP value. |
+| SIP participation and holder-only median | Does SIP distinguish personas by participation or by value among holders? | The left measure is the share with positive snapshot SIP AUM; the right is median AUM conditional on being a holder. | Similar rates here do not mean SIP is irrelevant to every individual; this synthetic snapshot shows little segment-level separation. |
+| Maximum GMM membership probability | Which personas contain clients with ambiguous component membership? | A value near 1 means one component dominates; values closer to 0.25 indicate a less decisive four-way assignment. | This is model confidence in the fitted mixture, not a calibrated probability that the persona label is objectively true. |
+| Predicted versus observed churn by persona | Do the model's mean probabilities track the synthetic label rate at aggregate persona level? | Compare the mean calibrated score with the observed 30-day label rate for each group; differences can flag calibration or composition questions. | It is an aggregate diagnostic, not proof of individual calibration or that persona membership predicts future churn causally. |
+| Brokerage-at-risk by persona | Where does the score-times-value exposure sum concentrate? | Group totals aggregate client-level `P(churn) × discounted 12-month brokerage CLV`; also compare client counts to avoid confusing size with per-client intensity. | It is a scenario-based expected exposure proxy, not realized loss, cash balance, or preventable revenue. |
+
+### Reading this run's persona profile without overclaiming
+
+The largest group is Low-Engagement / Dormant Clients with 8,472 clients (**56.48%**), mean recency of 121.2 days, and 3.89 annual trades. The F&O-Oriented group contains 2,618 clients (**17.45%**) and has a 62.7% mean F&O execution share. The High-Frequency / Multi-Segment group has 1,963 clients (**13.09%**) and 5.17 mean annual executions. Balanced Retail Investors account for 1,947 clients (**12.98%**) and have a 12.1% F&O share.
+
+These names are deliberately descriptive of relative averages. The profiles overlap, and a client may have substantial probability in more than one Gaussian component. SIP participation sits between 32.6% and 35.7% across groups and mean SIP AUM is about ₹25.3k–₹26.0k, so the current data do not support presenting SIP as a strong persona discriminator. The newly added conditional-holder view prevents zero-AUM clients from hiding the typical holding value among SIP holders.
+
+### Notebook workflow and reproducibility notes
+
+The notebook follows the same steps as the module: load the point-in-time ABT, derive F&O execution share and SIP AUM, apply nonnegative or signed log compression, robust-scale, project with PCA, compare `k=2..8`, retain four components for the roadmap, inspect profiles and membership, then query the scored DuckDB table. Plotting cells reuse the saved workflow outputs and avoid refitting a different segmentation for presentation.
+
+The fixed seed makes sampling and the initialized estimators repeatable within the recorded library environment. Different scikit-learn/BLAS versions can still produce small floating-point or initialization differences. For a model-selection study, rerun a range of seeds and a wider `k` search, then compare stability and human usefulness before changing the four-persona product contract.
+
+### Beginner code-reading map
+
+1. Start with imports and constants in `src/ml/segment_clients.py`: the feature list defines the behavioral lens and the transformation lists define how skew is handled.
+2. Read `load_segmentation_frame`: SQL aggregates set the grain to client and the left joins preserve clients who have no matching trade/holding row.
+3. Read `prepare_clustering_matrix`: transform, scale, and projection happen in that order because distance-based clustering is sensitive to both units and skew.
+4. Read `evaluate_component_counts`: BIC/AIC summarize fit with a complexity penalty; silhouette summarizes separation after temporary hard labels.
+5. Read `run_segmentation_workflow`: retain four components, preserve soft membership, add Day 5 scoring, validate the row contract, and persist artifacts.
+6. Follow the notebook cells with the same numbered comments, then use the SQL inspection cell to confirm the stored rows match the displayed summaries.
+
+When extending the notebook, add a plot only when it answers a clear question, label units and denominators, state whether values are means/medians/totals, and explain the business limitation below the figure. A visually polished chart should make the calculation easier to audit, not make a weak conclusion appear certain.
 
 ---
 

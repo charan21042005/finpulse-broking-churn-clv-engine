@@ -123,6 +123,7 @@ def load_segmentation_frame(
     connection = duckdb.connect(str(warehouse_path), read_only=True)
     try:
         # Count F&O executions and all executions over the same trailing 365-day window.
+        # Using the same cutoff on both counts makes the ratio a like-for-like behavior share.
         trading_mix = connection.execute(
             """
             SELECT
@@ -139,6 +140,7 @@ def load_segmentation_frame(
             [OBSERVATION_CUTOFF, OBSERVATION_CUTOFF],
         ).fetchdf()
         # Sum the current snapshot value of the Mutual_Fund_SIP asset class.
+        # This is a point-in-time holding value, not a measured monthly SIP contribution.
         sip_values = connection.execute(
             """
             SELECT
@@ -224,6 +226,7 @@ def evaluate_component_counts(
         )
         mixture.fit(principal_components)
         # Predict hard assignments only for diagnostics; final rows also keep soft probabilities.
+        # Silhouette needs one label per sampled point, while GMM itself remains probabilistic.
         hard_labels = mixture.predict(principal_components)
         sample_size = min(SILHOUETTE_SAMPLE_SIZE, len(principal_components))
         silhouette = silhouette_score(
@@ -341,6 +344,7 @@ def run_segmentation_workflow(
     score_frame.loc[cohort_masks["validation"], "score_cohort_role"] = "validation_in_sample"
 
     # Apply the existing Day 5 calibrated classifier to every client for a complete table.
+    # The cohort role below distinguishes which of these predictions are genuinely held out.
     calibrated_model_path = artifact_dir / "day05_calibrated_churn_model.joblib"
     if not calibrated_model_path.exists():
         raise FileNotFoundError(
@@ -358,6 +362,8 @@ def run_segmentation_workflow(
     score_frame["brokerage_clv_12m_inr"] = clv_values[
         "discounted_brokerage_clv_12m_inr"
     ].to_numpy()
+    # This is an expected exposure proxy: probability of churn times projected CLV.
+    # It is not a guaranteed loss amount or a causal estimate of preventable revenue.
     score_frame["brokerage_at_risk_inr"] = (
         score_frame["calibrated_churn_probability"]
         * score_frame["brokerage_clv_12m_inr"]
@@ -395,6 +401,7 @@ def run_segmentation_workflow(
         raise ValueError("Every assigned GMM component must map to a persona name.")
 
     # Save the full fitted transform chain so new client rows use the same geometry.
+    # A downstream scorer must apply the same feature order, transforms, scaler, and PCA.
     artifact_dir.mkdir(parents=True, exist_ok=True)
     model_path = artifact_dir / "day06_persona_pipeline.joblib"
     report_path = artifact_dir / "day06_persona_report.json"
@@ -415,7 +422,8 @@ def run_segmentation_workflow(
     profiles.to_csv(profile_path, index=False)
     score_frame.to_csv(score_path, index=False)
 
-    # Replace the derived table atomically from a registered pandas snapshot.
+    # Replace the derived table from one registered pandas snapshot in a single SQL statement.
+    # This avoids inserting a partially written batch if materialization fails.
     connection = duckdb.connect(str(warehouse_path))
     try:
         connection.register("day06_client_score_frame", score_frame)
@@ -429,6 +437,7 @@ def run_segmentation_workflow(
         connection.close()
 
     # Record observed criteria honestly; requested thresholds are not forced outcomes.
+    # Keeping the chosen k beside the BIC minimum makes the roadmap trade-off auditable.
     selected_diagnostic = diagnostics.loc[
         diagnostics["component_count"] == PERSONA_COMPONENTS
     ].iloc[0]
