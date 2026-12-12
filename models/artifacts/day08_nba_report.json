@@ -1,0 +1,186 @@
+{
+  "action_summary": [
+    {
+      "client_count": 123,
+      "funded_campaign_spend_inr": 30.75,
+      "funded_expected_net_value_inr": 131.14738777236246,
+      "proposed_action": "Digital Education Nudge",
+      "proposed_cost_if_all_selected_inr": 30.75,
+      "recommendation_status": "funded",
+      "recommended_action": "Digital Education Nudge",
+      "scenario_net_value_if_all_selected_inr": 131.14738777236246,
+      "scenario_retained_brokerage_if_all_selected_inr": 161.89738777236246
+    },
+    {
+      "client_count": 28,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Digital Education Nudge",
+      "proposed_cost_if_all_selected_inr": 7.0,
+      "recommendation_status": "budget_deferred",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": 6.486393876505657,
+      "scenario_retained_brokerage_if_all_selected_inr": 13.486393876505657
+    },
+    {
+      "client_count": 7,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Digital Education Nudge",
+      "proposed_cost_if_all_selected_inr": 1.75,
+      "recommendation_status": "non_positive_net_value",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": -0.774198627237886,
+      "scenario_retained_brokerage_if_all_selected_inr": 0.9758013727621141
+    },
+    {
+      "client_count": 10670,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Monitor / No Funded Action",
+      "proposed_cost_if_all_selected_inr": 0.0,
+      "recommendation_status": "monitor",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": 0.0,
+      "scenario_retained_brokerage_if_all_selected_inr": 0.0
+    },
+    {
+      "client_count": 960,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Portfolio Health Review",
+      "proposed_cost_if_all_selected_inr": 1920.0,
+      "recommendation_status": "budget_deferred",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": 837.0328834837526,
+      "scenario_retained_brokerage_if_all_selected_inr": 2757.032883483753
+    },
+    {
+      "client_count": 1001,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Portfolio Health Review",
+      "proposed_cost_if_all_selected_inr": 2002.0,
+      "recommendation_status": "non_positive_net_value",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": -439.00038866008146,
+      "scenario_retained_brokerage_if_all_selected_inr": 1562.9996113399186
+    },
+    {
+      "client_count": 77,
+      "funded_campaign_spend_inr": 154.0,
+      "funded_expected_net_value_inr": 367.1506914323445,
+      "proposed_action": "Portfolio Health Review",
+      "proposed_cost_if_all_selected_inr": 154.0,
+      "recommendation_status": "funded",
+      "recommended_action": "Portfolio Health Review",
+      "scenario_net_value_if_all_selected_inr": 367.1506914323445,
+      "scenario_retained_brokerage_if_all_selected_inr": 521.1506914323445
+    },
+    {
+      "client_count": 1646,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Relationship Manager Portfolio Review",
+      "proposed_cost_if_all_selected_inr": 2469.0,
+      "recommendation_status": "budget_deferred",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": 1144.8454645568133,
+      "scenario_retained_brokerage_if_all_selected_inr": 3613.8454645568136
+    },
+    {
+      "client_count": 142,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Relationship Manager Portfolio Review",
+      "proposed_cost_if_all_selected_inr": 213.0,
+      "recommendation_status": "non_positive_net_value",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": -5.960332920397689,
+      "scenario_retained_brokerage_if_all_selected_inr": 207.0396670796023
+    },
+    {
+      "client_count": 129,
+      "funded_campaign_spend_inr": 193.5,
+      "funded_expected_net_value_inr": 450.12151645852,
+      "proposed_action": "Relationship Manager Portfolio Review",
+      "proposed_cost_if_all_selected_inr": 193.5,
+      "recommendation_status": "funded",
+      "recommended_action": "Relationship Manager Portfolio Review",
+      "scenario_net_value_if_all_selected_inr": 450.12151645852,
+      "scenario_retained_brokerage_if_all_selected_inr": 643.62151645852
+    },
+    {
+      "client_count": 94,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Zero-Brokerage 15-Day Cashback + Risk Desk Call",
+      "proposed_cost_if_all_selected_inr": 598.3619178082192,
+      "recommendation_status": "budget_deferred",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": 356.2905186760199,
+      "scenario_retained_brokerage_if_all_selected_inr": 954.652436484239
+    },
+    {
+      "client_count": 109,
+      "funded_campaign_spend_inr": 0.0,
+      "funded_expected_net_value_inr": 0.0,
+      "proposed_action": "Zero-Brokerage 15-Day Cashback + Risk Desk Call",
+      "proposed_cost_if_all_selected_inr": 645.0308219178082,
+      "recommendation_status": "non_positive_net_value",
+      "recommended_action": "Monitor / No Funded Action",
+      "scenario_net_value_if_all_selected_inr": -88.78126068365087,
+      "scenario_retained_brokerage_if_all_selected_inr": 556.2495612341573
+    },
+    {
+      "client_count": 14,
+      "funded_campaign_spend_inr": 121.66561643835617,
+      "funded_expected_net_value_inr": 188.62147005981274,
+      "proposed_action": "Zero-Brokerage 15-Day Cashback + Risk Desk Call",
+      "proposed_cost_if_all_selected_inr": 121.66561643835617,
+      "recommendation_status": "funded",
+      "recommended_action": "Zero-Brokerage 15-Day Cashback + Risk Desk Call",
+      "scenario_net_value_if_all_selected_inr": 188.62147005981274,
+      "scenario_retained_brokerage_if_all_selected_inr": 310.2870864981689
+    }
+  ],
+  "allocation_method": "Deterministic greedy budget allocation by expected net value per rupee, then expected net value, then ascending client_id.",
+  "budget_deferred_client_count": 2728,
+  "campaign_budget_inr": 500.0,
+  "causal_note": "Uplift and action costs are scenario assumptions, not measured intervention effects. Expected net value is a planning estimate and must not be presented as guaranteed savings.",
+  "churn_thresholds": {
+    "high_probability": 0.22,
+    "moderate_probability": 0.16
+  },
+  "client_count": 15000,
+  "clv_tier_thresholds_inr": {
+    "median_positive_inr": 38.00162609776896,
+    "upper_quartile_positive_inr": 59.39179138755067
+  },
+  "cost_assumptions_inr": {
+    "digital_education_nudge": 0.25,
+    "portfolio_health_review": 2.0,
+    "relationship_manager_review": 1.5,
+    "risk_desk_contact": 1.5,
+    "zero_brokerage_offer_days": 15
+  },
+  "funded_campaign_cost_inr": 499.91561643835615,
+  "funded_client_count": 343,
+  "funded_expected_net_value_inr": 1137.0410657230398,
+  "funded_expected_retained_brokerage_inr": 1636.9566821613957,
+  "non_positive_net_value_client_count": 1259,
+  "persistence": {
+    "client_export": "day08_nba_recommendations.csv",
+    "duckdb_table": "client_nba_recommendations"
+  },
+  "policy_version": "day08-v1",
+  "project": "FinPulse AI deterministic next-best-action scenario",
+  "remaining_campaign_budget_inr": 0.08438356164384686,
+  "uplift_assumptions_relative": {
+    "Digital Education Nudge": 0.1,
+    "Monitor / No Funded Action": 0.0,
+    "Portfolio Health Review": 0.2,
+    "Relationship Manager Portfolio Review": 0.15,
+    "Zero-Brokerage 15-Day Cashback + Risk Desk Call": 0.2
+  }
+}
