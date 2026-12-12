@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/Days-07_to_09-7C3AED?style=flat-square" alt="Days 7 to 9" />
   <img src="https://img.shields.io/badge/Serving-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Day_7-SHAP_Complete-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 7 SHAP complete" />
+  <img src="https://img.shields.io/badge/Day_8-NBA_Complete-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 8 NBA complete" />
 </p>
 
 ---
@@ -25,7 +26,7 @@ Explain each prediction with client-level SHAP drivers, map the evidence to a de
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
 | **07** | SHAP TreeExplainer and plain-language driver translation | 15,000 client explanations; max additivity error 1.19e-6 |
-| **08** | Deterministic NBA and offer value | Persona/risk/value decision mapping and scenario calculations |
+| **08** | Deterministic NBA and offer value | 15,000 decisions, ₹500 scenario cap, cost/net-value checks, and sensitivity notebook |
 | **09** | FastAPI and Pydantic response contracts | Health, executive, cohort, client-risk, and simulation endpoints |
 
 ## 🧠 Concepts to Cover
@@ -39,8 +40,11 @@ Explain each prediction with client-level SHAP drivers, map the evidence to a de
 ## 🧰 Expected Artifacts
 
 - `notebooks/06_shap_explainability_and_nba.ipynb`
+- `notebooks/07_nba_policy_and_roi.ipynb` with 11 rendered charts
 - `src/ml/explain_shap.py` and `models/artifacts/day07_shap_report.json`
+- `src/ml/nba_engine.py` and `models/artifacts/day08_nba_report.json`
 - [`Day 7 action log`](./Day_07_Action_Log.md) with beginner-first SHAP theory and code walkthrough
+- [`Day 8 action log`](./Day_08_Action_Log.md) with policy, uplift, CLV, ROI, and budget concepts from basics
 - `src/api/schemas.py` and `src/api/main.py`
 - SHAP/NBA reusable backend helpers where needed
 - `Day_07_Action_Log.md` through `Day_09_Action_Log.md`

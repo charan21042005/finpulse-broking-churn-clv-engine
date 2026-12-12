@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-7C3AED?style=flat-square" alt="SHAP" />
-  <img src="https://img.shields.io/badge/Status-Days_4--7_Built-16A34A?style=flat-square" alt="Days 4 through 7 built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--8_Built-16A34A?style=flat-square" alt="Days 4 through 8 built" />
 </p>
 
 ---
@@ -37,6 +37,8 @@ Store model outputs produced by the notebooks, including serialized estimators a
 | `artifacts/day06_client_scores.csv` | Full synthetic client score export; generated locally and ignored |
 | `artifacts/day07_shap_report.json` | Full-population SHAP additivity check, held-out cohort coverage, and mean absolute feature attribution summary |
 | `artifacts/day07_client_shap_explanations.csv` | Complete 15,000-row attribution export; generated locally and ignored |
+| `artifacts/day08_nba_report.json` | Versioned policy thresholds, cost/uplift assumptions, budget allocation, and scenario value totals |
+| `artifacts/day08_nba_recommendations.csv` | Complete client-level proposal, final action, reason, economics, and budget status; generated locally and ignored |
 
 ## 🔐 Reproducibility
 
