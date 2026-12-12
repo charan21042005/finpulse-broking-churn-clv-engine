@@ -29,6 +29,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`05_gmm_personas.ipynb`](./05_gmm_personas.ipynb) | Robust scaling, PCA, GMM model selection, four soft personas, 13 rendered charts, and persisted client scores | **Day 6 complete; BIC prefers larger k** |
 | [`06_shap_explainability_and_nba.ipynb`](./06_shap_explainability_and_nba.ipynb) | TreeSHAP theory, 15,000 client explanations, held-out diagnostics, 12 visualizations, and local waterfall | **Day 7 complete** |
 | [`07_nba_policy_and_roi.ipynb`](./07_nba_policy_and_roi.ipynb) | Deterministic rules, expected-value scenarios, SHAP/persona routing, budget guardrails, and 15 visualizations | **Day 8 complete; uplift is assumption-based** |
+| [`08_fastapi_api_contracts.ipynb`](./08_fastapi_api_contracts.ipynb) | Typed REST contracts, live TestClient responses, cohort/client-risk analysis, scenario simulation, and 10 visualizations | **Day 9 complete; warm p95 8.32 ms** |
 
 ## ✍️ Notebook Conventions
 
@@ -69,3 +70,7 @@ The deterministic policy produced 15,000 client decisions and persisted them to 
 ---
 
 <div align="center"><img src="../assets/footer.svg" alt="FinPulse AI footer" width="100%" /></div>
+
+## Day 9 result
+
+The executed API notebook inspects all five routes and renders 10 charts: a request lifecycle diagram, portfolio counts, cohort sizes and forward-label rates, one-client risk and value, local SHAP contributions, action statuses, scenario budget sensitivity, and warmed latency. It contains 16 numbered-comment code cells. On the saved 15,000-client warehouse, 100 warmed `/clients/{client_id}/risk` TestClient requests measured p50 4.15 ms, p95 8.32 ms, p99 10.68 ms, and maximum 10.85 ms. Initial snapshot loading took 868 ms and is reported separately. These timings do not include a production network.

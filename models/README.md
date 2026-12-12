@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-7C3AED?style=flat-square" alt="SHAP" />
-  <img src="https://img.shields.io/badge/Status-Days_4--8_Built-16A34A?style=flat-square" alt="Days 4 through 8 built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--9_Built-16A34A?style=flat-square" alt="Days 4 through 8 built" />
 </p>
 
 ---
@@ -16,7 +16,7 @@
 
 ## 📌 Purpose
 
-Store model outputs produced by the notebooks, including serialized estimators and machine-readable evaluation summaries. Day 4 benchmarks churn candidates. Day 5 freezes the selected base pipeline, fits validation-only isotonic calibration, and calculates a discounted brokerage value scenario for held-out clients.
+Store model outputs produced by the notebooks, including serialized estimators and machine-readable evaluation summaries. Day 4 benchmarks churn candidates. Day 9 adds aggregate API latency evidence for the served client-risk route. Day 5 freezes the selected base pipeline, fits validation-only isotonic calibration, and calculates a discounted brokerage value scenario for held-out clients.
 
 ## 📦 Expected Artifacts
 

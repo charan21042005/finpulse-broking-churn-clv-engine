@@ -137,7 +137,7 @@ Each working area has a focused README with its purpose, contents, conventions, 
 | :---: | :---: | :--- | :---: |
 | **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | Days 1–3 complete |
 | **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | Days 4–6 built; BIC prefers larger tested k |
-| **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | Days 7–8 built; Day 9 planned |
+| **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | Days 7–9 built |
 | **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | 📅 Planned |
 
 ---

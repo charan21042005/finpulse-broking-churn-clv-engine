@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Serving-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Day_7-SHAP_Complete-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 7 SHAP complete" />
   <img src="https://img.shields.io/badge/Day_8-NBA_Complete-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 8 NBA complete" />
+  <img src="https://img.shields.io/badge/Day_9-API_Complete-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 9 API complete" />
 </p>
 
 ---
@@ -27,7 +28,7 @@ Explain each prediction with client-level SHAP drivers, map the evidence to a de
 | :---: | :--- | :--- |
 | **07** | SHAP TreeExplainer and plain-language driver translation | 15,000 client explanations; max additivity error 1.19e-6 |
 | **08** | Deterministic NBA and offer value | 15,000 decisions, ₹500 scenario cap, cost/net-value checks, and sensitivity notebook |
-| **09** | FastAPI and Pydantic response contracts | Health, executive, cohort, client-risk, and simulation endpoints |
+| **09** | FastAPI and Pydantic response contracts | Five routes, typed contracts, 7 passing checks, 10 chart outputs, and 8.32 ms warm p95 |
 
 ## 🧠 Concepts to Cover
 
@@ -45,14 +46,16 @@ Explain each prediction with client-level SHAP drivers, map the evidence to a de
 - `src/ml/nba_engine.py` and `models/artifacts/day08_nba_report.json`
 - [`Day 7 action log`](./Day_07_Action_Log.md) with beginner-first SHAP theory and code walkthrough
 - [`Day 8 action log`](./Day_08_Action_Log.md) with policy, uplift, CLV, ROI, and budget concepts from basics
-- `src/api/schemas.py` and `src/api/main.py`
+- [`Day 9 action log`](./Day_09_Action_Log.md) with beginner-first HTTP, API, schema, cache, simulation, latency, and code explanations
+- [`notebooks/08_fastapi_api_contracts.ipynb`](../../../notebooks/08_fastapi_api_contracts.ipynb), executed with 10 visual outputs
+- `src/api/schemas.py`, `src/api/repository.py`, and `src/api/main.py`
 - SHAP/NBA reusable backend helpers where needed
 - `Day_07_Action_Log.md` through `Day_09_Action_Log.md`
 - `COMMANDS_RUNBOOK.md` with verified API and local development commands
 
 ## ✅ Sprint Gate
 
-Validate explanation consistency, deterministic action behavior, response schemas, unknown-client handling, and measured client-risk endpoint latency. State the test environment and measured result.
+Sprint 3 is implemented. The Day 9 TestClient suite passed 7 checks; the 15,000-client local snapshot measured 8.32 ms warmed p95 across 100 requests against the 150 ms target. TestClient timing is in-process and is not a production network SLA.
 
 ---
 

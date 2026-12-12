@@ -2,42 +2,45 @@
 
 <p align="center"><img src="../assets/banner.svg" alt="FinPulse AI" width="100%" /></p>
 
-# 🧪 FinPulse AI Validation Suite
+# FinPulse AI Validation Suite
 
 <p>
-  <img src="https://img.shields.io/badge/Runner-Pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="Pytest" />
-  <img src="https://img.shields.io/badge/Focus-SQL_%2B_ML_%2B_API-7C3AED?style=flat-square" alt="SQL ML API" />
-  <img src="https://img.shields.io/badge/Coverage_Target-85%25-0891B2?style=flat-square" alt="Coverage target" />
+  <img src="https://img.shields.io/badge/Runner-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest" />
+  <img src="https://img.shields.io/badge/Focus-SQL_%2B_ML_%2B_API-7C3AED?style=for-the-badge" alt="SQL ML API" />
+  <img src="https://img.shields.io/badge/Day_9_API-7_passed-16A34A?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Day 9 API checks passed" />
 </p>
 
 ---
 
 </div>
 
-## 📌 Purpose
+## Purpose
 
-This folder will validate schema integrity, point-in-time correctness, model quality, explanation contracts, and API behavior. Tests are planned alongside implementation; no test suite has been added yet.
+This folder holds automated checks for data contracts and service behavior. The Day 9 TestClient suite verifies the API independently with a tiny temporary DuckDB fixture, then checks the real local warehouse for the latency gate.
 
-## ✅ Planned Verification Areas
+## Day 9 coverage
 
-| Area | Assertions |
+| Area | What is verified |
 | :--- | :--- |
-| SQL integrity | Four tables exist, keys link correctly, row-level domain rules hold |
-| Temporal leakage | Feature maximum timestamp is at or before T0; labels use the forward window |
-| Feature pipeline | Expected feature names, null policy, and RFM quintile bounds |
-| Model evaluation | Report PR-AUC, Recall@Top-20%, and Brier score on held-out time cohort |
-| API contracts | Response schemas, valid/unknown client behavior, and latency measurement |
-| Explainability | Top positive/protective drivers and SHAP additive consistency |
+| Readiness and metrics | Health state, executive aggregates, and cohort response contract |
+| Client risk | Known client fields, unknown-client 404, and absent individual explanation behavior |
+| SHAP fallback | Cached CSV explanations are used if the DuckDB explanation table is absent |
+| NBA simulation | Valid scenario response, zero-budget behavior, and invalid-bound rejection |
+| Failure mode | Missing score warehouse returns degraded readiness and a useful 503 |
+| OpenAPI | Schema document and Swagger UI routes are available |
+| Performance | Warmed risk lookup p95 stays below 150 ms on the local 15,000-client snapshot |
 
-## ▶️ Running Checks
+## Run the API checks
 
-When the suite is implemented, run it from the repository root with:
+From the repository root:
 
-```bash
-python -m pytest -v
+```powershell
+python -m pytest tests/test_api.py -q
 ```
 
-Record actual measured metrics in generated reports; keep specification targets clearly labeled as targets.
+For the full suite, run `python -m pytest -q`. A local run of the Day 9 file passed 7 tests. The latency test deliberately exercises the local warehouse; tests that only use the temporary fixture do not depend on the full generated dataset.
+
+Keep performance numbers associated with the stated environment. TestClient runs in-process and does not include production networking, TLS, load balancing, or concurrent-user effects.
 
 ---
 
