@@ -61,3 +61,26 @@ The notebook includes a reliability diagram, raw/calibrated score distributions,
 ```
 
 See the [Day 5 action log](./Day_05_Action_Log.md) for derivations, beginner-first code walkthrough, results, and limits. The 30-day no-trade probability multiplied by 12-month brokerage CLV is explicitly a planning proxy, not a survival forecast.
+
+## Run the Day 6 persona workflow
+
+```powershell
+.venv\Scripts\python.exe -m src.ml.segment_clients
+```
+
+This requires the Day 2/3 DuckDB warehouse and the Day 5 calibrated model artifact. It compares GMM component counts from two through eight, retains the requested four-component persona model, scores all 15,000 clients, and replaces the derived DuckDB table `client_scores`. It also writes the persona report, model, and local CSV exports under `models/artifacts/`.
+
+## Execute the Day 6 notebook
+
+```powershell
+.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks/05_gmm_personas.ipynb --output 05_gmm_personas.ipynb --output-dir notebooks --ExecutePreprocessor.kernel_name=finpulse-ml --ExecutePreprocessor.timeout=1800
+```
+
+## Inspect Day 6 diagnostics and saved persona table
+
+```powershell
+.venv\Scripts\python.exe -c "import json; from pathlib import Path; d=json.loads(Path('models/artifacts/day06_persona_report.json').read_text(encoding='utf-8')); print(d['model_selection']); print(d['persona_names'])"
+.venv\Scripts\python.exe -c "import duckdb; c=duckdb.connect('data/warehouse/finpulse_broking.duckdb', read_only=True); print(c.execute('SELECT persona_name, COUNT(*) AS clients FROM client_scores GROUP BY persona_name ORDER BY clients DESC').fetchdf().to_string(index=False)); c.close()"
+```
+
+The measured four-component silhouette was 0.4101, above the 0.35 reference. BIC continued decreasing through the tested maximum of eight components, so four is the requested business taxonomy rather than the BIC minimum. See the [Day 6 action log](./Day_06_Action_Log.md) for PCA/GMM math, profile interpretation, score provenance, and limits.

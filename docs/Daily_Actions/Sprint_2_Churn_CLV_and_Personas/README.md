@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Sprint-2_of_4-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 2" />
   <img src="https://img.shields.io/badge/Days-04_to_06-7C3AED?style=flat-square" alt="Days 4 to 6" />
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
-  <img src="https://img.shields.io/badge/Status-Days_4--5_Built-16A34A?style=flat-square" alt="Days 4 and 5 built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--6_Built-16A34A?style=flat-square" alt="Days 4 through 6 built" />
 </p>
 
 ---
@@ -26,7 +26,7 @@ Build a chronological signup-cohort churn benchmark, calibrate client risk proba
 | :---: | :--- | :--- |
 | **04** | Temporal split and imbalanced model benchmark | [Day 4 action log](./Day_04_Action_Log.md) · Logistic baseline, LightGBM/XGBoost, class weights versus training-fold SMOTENC |
 | **05** | Probability calibration and 12-month brokerage CLV | [Day 5 action log](./Day_05_Action_Log.md) · isotonic calibration, discounted brokerage scenario, expanded notebook visuals |
-| **06** | PCA and four-component GMM segmentation | BIC/silhouette diagnostics, soft memberships, and persona profiles |
+| **06** | PCA and four-component GMM segmentation | [Day 6 action log](./Day_06_Action_Log.md) · 15,000 assignments in DuckDB; silhouette and BIC caveat documented |
 
 ## 🧠 Concepts to Cover
 
@@ -41,7 +41,8 @@ Build a chronological signup-cohort churn benchmark, calibrate client risk proba
 - `notebooks/03_churn_modeling_and_clv.ipynb`
 - Model metrics JSON and serialized model artifacts under `models/`
 - `notebooks/04_probability_calibration_and_clv.ipynb`
-- `notebooks/05_gmm_personas_and_shap_xai.ipynb` (personas; explainability continues in Sprint 3)
+- `notebooks/05_gmm_personas.ipynb`
+- Day 7 explainability and action policy continue in Sprint 3.
 - `Day_04_Action_Log.md` through `Day_06_Action_Log.md`
 - `COMMANDS_RUNBOOK.md` with commands verified during the sprint
 
@@ -55,9 +56,13 @@ Day 5 adds [`src/ml/clv_engine.py`](../../../src/ml/clv_engine.py), an executed 
 
 Run the Day 5 module and notebook using the PowerShell commands in [`COMMANDS_RUNBOOK.md`](./COMMANDS_RUNBOOK.md).
 
+Day 6 adds [`src/ml/segment_clients.py`](../../../src/ml/segment_clients.py), an executed persona notebook, a four-component GMM pipeline, and the detailed [Day 6 action log](./Day_06_Action_Log.md). All 15,000 clients are assigned to one persona and retain four soft membership probabilities in the DuckDB `client_scores` table. The sampled silhouette is 0.4101; BIC continues decreasing through `k=8`, so the report does not claim that four is BIC-optimal.
+
+Run Day 6 after Day 5 using the commands in [`COMMANDS_RUNBOOK.md`](./COMMANDS_RUNBOOK.md).
+
 ## ✅ Sprint Gate
 
-Day 4's roadmap ranking targets were not met. Day 5's Brier target below 0.14 was met on the held-out signup cohort. Compare measured metrics honestly; the cohort split remains a signup-date proxy, not a repeated outcome-period backtest.
+Day 4's roadmap ranking targets were not met. Day 5's Brier target below 0.14 and Day 6's silhouette reference above 0.35 were met. The four-persona choice is the roadmap's business taxonomy; BIC favors a larger tested component count. The churn cohorts remain a signup-date proxy, not a repeated outcome-period backtest.
 
 ---
 

@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Workflow-Supervised%20Classification-2563EB?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Supervised classification" />
   <img src="https://img.shields.io/badge/Models-LightGBM%20%2B%20XGBoost-16A34A?style=for-the-badge" alt="LightGBM and XGBoost" />
   <img src="https://img.shields.io/badge/Imbalance-Class%20Weight%20%2B%20SMOTENC-7C3AED?style=for-the-badge" alt="Class weighting and SMOTENC" />
+  <img src="https://img.shields.io/badge/Segmentation-PCA%20%2B%20GMM-F97316?style=for-the-badge" alt="PCA and Gaussian mixture personas" />
 </p>
 </div>
 
@@ -22,12 +23,14 @@ This package contains reusable training workflows for the FinPulse churn and cli
 | :--- | :--- |
 | [`train_churn.py`](./train_churn.py) | Load the 38-feature DuckDB ABT, create signup-date cohorts, preprocess fields inside pipelines, compare logistic/LightGBM/XGBoost candidates, calculate capacity metrics, and save a metrics report plus fitted model. |
 | [`clv_engine.py`](./clv_engine.py) | Refit the selected estimator on training clients, fit isotonic calibration on validation only, evaluate the untouched test cohort, calculate 12-month discounted brokerage CLV and probability-weighted brokerage-at-risk, and write an aggregate JSON report. |
+| [`segment_clients.py`](./segment_clients.py) | Build point-in-time F&O/SIP behavior features, apply signed/log compression, RobustScaler and 5-component PCA, compare GMM sizes with BIC/AIC/silhouette, score all clients, and persist persona memberships to DuckDB `client_scores`. |
 
 Run the module from the repository root:
 
 ```powershell
 .venv\Scripts\python.exe -m src.ml.train_churn
 .venv\Scripts\python.exe -m src.ml.clv_engine
+.venv\Scripts\python.exe -m src.ml.segment_clients
 ```
 
 ## Evaluation contract
@@ -41,6 +44,8 @@ Run the module from the repository root:
 The current synthetic dataset has one feature observation date and one future label month. The signup-date split is an account-cohort temporal proxy; a multi-month backtest requires repeated historical snapshots.
 
 Day 5 uses a 10% effective annual discount-rate scenario and repeats trailing 365-day brokerage as twelve equal end-of-month cash flows. Brokerage-at-risk multiplies calibrated 30-day no-trade probability by this 12-month present value; it is a planning proxy, not an intervention-effect or survival model. See the Day 5 action log for equations, worked examples, metrics, and interpretation limits.
+
+Day 6 assigns four probabilistic behavioral personas using five PCA components. It compares `k=2..8`; the four-component silhouette is 0.4101, while BIC is lowest at `k=8`. The workflow records that trade-off and marks rows `train_in_sample`, `validation_in_sample`, or `test` when attaching Day 5 scores to the full `client_scores` table.
 
 ---
 

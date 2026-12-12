@@ -39,7 +39,7 @@ Daily logs will be drafted alongside each build day. This index and the sprint g
 | Sprint | Days | Focus | Guide | Status |
 | :---: | :---: | :--- | :--- | :---: |
 | **1 · Data & SQL** | 01–03 | Repository foundation, synthetic broking records, DuckDB features | [Sprint 1 guide](./Sprint_1_Data_and_SQL/README.md) | Days 1–3 complete |
-| **2 · Churn, CLV & Personas** | 04–06 | Temporal model benchmark, calibration, brokerage CLV, GMM | [Sprint 2 guide](./Sprint_2_Churn_CLV_and_Personas/README.md) | Days 4–5 built; Day 6 planned |
+| **2 · Churn, CLV & Personas** | 04–06 | Temporal model benchmark, calibration, brokerage CLV, GMM | [Sprint 2 guide](./Sprint_2_Churn_CLV_and_Personas/README.md) | Days 4–6 built; BIC caveat documented |
 | **3 · Explainability & API** | 07–09 | SHAP, Next-Best-Action, FastAPI contracts | [Sprint 3 guide](./Sprint_3_Explainability_and_API/README.md) | Planned |
 | **4 · UI & Delivery** | 10–12 | Executive and RM portal, quality suite, reproducible delivery | [Sprint 4 guide](./Sprint_4_Dashboard_and_Delivery/README.md) | Planned |
 
@@ -75,6 +75,8 @@ docs/Daily_Actions/
 ├── Sprint_2_Churn_CLV_and_Personas/
 │   ├── README.md
 │   ├── Day_04_Action_Log.md
+│   ├── Day_05_Action_Log.md
+│   ├── Day_06_Action_Log.md
 │   └── COMMANDS_RUNBOOK.md
 ├── Sprint_3_Explainability_and_API/
 │   └── README.md
@@ -82,7 +84,7 @@ docs/Daily_Actions/
     └── README.md
 ```
 
-Sprint 2 contains detailed Day 4 and Day 5 learning logs plus a command runbook. Day 5's held-out Brier score is 0.1365 after isotonic calibration; see its log for formulas, assumptions, verification, and limitations. Day 6 records will be added alongside the persona build.
+Sprint 2 contains detailed Day 4, Day 5, and Day 6 learning logs plus a command runbook. Day 5's held-out Brier score is 0.1365 after isotonic calibration. Day 6 assigns four probabilistic personas to 15,000 clients; its silhouette reference passed, while BIC prefers more than four components. The action logs retain formulas, assumptions, verification, and limitations.
 
 ## 📖 Source Blueprints
 

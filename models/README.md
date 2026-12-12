@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Models-LightGBM_%2B_XGBoost-16A34A?style=flat-square&logo=scikitlearn&logoColor=white" alt="Churn models" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-7C3AED?style=flat-square" alt="SHAP" />
-  <img src="https://img.shields.io/badge/Status-Days_4--5_Built-16A34A?style=flat-square" alt="Days 4 and 5 built" />
+  <img src="https://img.shields.io/badge/Status-Days_4--6_Built-16A34A?style=flat-square" alt="Days 4 through 6 built" />
 </p>
 
 ---
@@ -31,6 +31,10 @@ Store model outputs produced by the notebooks, including serialized estimators a
 | `artifacts/day05_clv_report.json` | Calibration metrics and gates, 10% effective annual discount assumption, cohort sizes, and aggregate brokerage-at-risk checks |
 | `artifacts/day05_calibrated_churn_model.joblib` | Locally generated fitted base model with isotonic calibration; ignored by Git |
 | `artifacts/day05_test_brokerage_at_risk.csv` | Ranked synthetic test clients; generated locally and ignored by Git |
+| `artifacts/day06_persona_report.json` | PCA variance, BIC/AIC/silhouette diagnostics, persona profiles, and persistence metadata |
+| `artifacts/day06_persona_pipeline.joblib` | RobustScaler, PCA, four-component GMM, and persona-name mapping; generated locally |
+| `artifacts/day06_persona_profiles.csv` | Mean/median behavioral profiles for the four personas; generated locally and ignored |
+| `artifacts/day06_client_scores.csv` | Full synthetic client score export; generated locally and ignored |
 
 ## 🔐 Reproducibility
 
