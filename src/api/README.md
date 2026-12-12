@@ -5,10 +5,10 @@
 # FinPulse AI REST API
 
 <p>
-  <img src="https://img.shields.io/badge/Framework-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Contracts-Pydantic_v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
-  <img src="https://img.shields.io/badge/Day_9-Implemented-16A34A?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Day 9 implemented" />
-  <img src="https://img.shields.io/badge/Warm_p95-10.11ms-2563EB?style=for-the-badge&logo=speedtest&logoColor=white" alt="Measured local warmed p95" />
+  <img src="https://img.shields.io/badge/Framework-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Contracts-Pydantic_v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic v2" />
+  <img src="https://img.shields.io/badge/Day_9-Implemented-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 9 implemented" />
+  <img src="https://img.shields.io/badge/Warm_p95-8.57ms-2563EB?style=flat-square&logo=speedtest&logoColor=white" alt="Measured local warmed p95" />
 </p>
 
 ---
@@ -51,7 +51,7 @@ Open `http://127.0.0.1:8000/docs` for the generated Swagger UI. The default data
 python -m pytest tests/test_api.py -q
 ```
 
-The Day 9 local TestClient measurement warmed the repository, then sent 100 risk lookups against a 15,000-client snapshot: p50 4.15 ms, p95 8.32 ms, p99 10.68 ms. This is process-local test evidence, not a production-network SLA. See [the Day 9 action log](../../docs/Daily_Actions/Sprint_3_Explainability_and_API/Day_09_Action_Log.md) and [latency report](../../models/artifacts/day09_api_latency_report.json).
+The Day 9 local TestClient measurement warmed the repository, then sent 100 risk lookups against a 15,000-client snapshot: p50 7.51 ms, p95 8.57 ms, p99 9.19 ms. This is process-local test evidence, not a production-network SLA. See [the Day 9 action log](../../docs/Daily_Actions/Sprint_3_Explainability_and_API/Day_09_Action_Log.md) and [latency report](../../models/artifacts/day09_api_latency_report.json).
 
 ---
 

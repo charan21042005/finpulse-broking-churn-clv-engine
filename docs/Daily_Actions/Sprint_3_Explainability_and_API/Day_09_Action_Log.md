@@ -7,12 +7,12 @@
 ### From a local DuckDB row to an explainable HTTP response
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Sprint-03_Explain_%26_Serve-0284C7?style=for-the-badge&logo=gitbook&logoColor=white" alt="Sprint 3" />
-  <img src="https://img.shields.io/badge/Day-09_of_12-0891B2?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="Day 9" />
-  <img src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI API" />
-  <img src="https://img.shields.io/badge/Contracts-Pydantic_v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2 contracts" />
-  <img src="https://img.shields.io/badge/Latency-p95_under_150ms-2563EB?style=for-the-badge&logo=speedtest&logoColor=white" alt="Warmed p95 latency target" />
-  <img src="https://img.shields.io/badge/Verification-TestClient_PASS-16A34A?style=for-the-badge&logo=pytest&logoColor=white" alt="TestClient verification" />
+  <img src="https://img.shields.io/badge/Sprint-03_Explain_%26_Serve-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 3" />
+  <img src="https://img.shields.io/badge/Day-09_of_12-0891B2?style=flat-square&logo=googlecalendar&logoColor=white" alt="Day 9" />
+  <img src="https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI API" />
+  <img src="https://img.shields.io/badge/Contracts-Pydantic_v2-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic v2 contracts" />
+  <img src="https://img.shields.io/badge/Latency-p95_under_150ms-2563EB?style=flat-square&logo=speedtest&logoColor=white" alt="Warmed p95 latency target" />
+  <img src="https://img.shields.io/badge/Verification-TestClient_PASS-16A34A?style=flat-square&logo=pytest&logoColor=white" alt="TestClient verification" />
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | Simulation | POST /simulate/nba applies a selected budget and uplift multiplier to a copy of saved proposals; it does not update DuckDB. |
 | Validation | Pydantic v2 bounds request values and validates responses; unknown clients return a structured 404. |
 | Latency | TestClient warms the repository snapshot, then measures repeated risk lookups against the <150 ms roadmap target. |
-| Notebook | 08_fastapi_api_contracts.ipynb uses numbered comments and 10 visualizations. |
+| Notebook | 08_fastapi_api_contracts.ipynb uses numbered comments and 15 visualizations. |
 | Outcome | Documented API with generated Swagger UI, SHAP cache fallback, typed contracts, and measured local request timing. |
 
 ### Files created or updated
@@ -499,6 +499,18 @@ Binary floating-point arithmetic can represent 0.20 * 0.20 * 50.00 as 2.00000000
 
 This tolerance is tiny beside rupee-scale costs and prevents a rounding artifact from turning a break-even proposal into a funded action.
 
+### 10.6 A small hand calculation
+
+Suppose a client has a calibrated forward-inactivity probability of 0.30, a discounted 12-month brokerage CLV scenario of INR 100, an assumed relative uplift of 0.20, and an action cost of INR 1.
+
+1. The assumed absolute probability reduction is `0.30 * 0.20 = 0.06`, or six percentage points.
+2. The scenario brokerage expected to be retained is `0.06 * INR 100 = INR 6`.
+3. The scenario net value is `INR 6 - INR 1 = INR 5`.
+4. The action is a candidate only if that net is greater than the small numerical tolerance.
+5. If the campaign budget is limited, the allocator compares candidates by net value per rupee and funds whole actions while each full cost fits.
+
+This arithmetic is useful for checking code by hand. It is not an estimate of the true treatment effect because the 20% uplift is a policy assumption, not a randomized-experiment result. A real uplift model would need treatment assignment, outcomes for treated and control clients, and an evaluation design that accounts for how the offer was assigned.
+
 ---
 
 ## 11. Latency engineering and response-time measurement
@@ -518,6 +530,8 @@ A simple but slow implementation would open DuckDB and search 15,000 rows for ev
 5. caches DataSnapshot with lru_cache.
 
 The warm lookup uses a dictionary instead of scanning every client. The cache uses memory and becomes stale if tables change while a worker is running. This project assumes prepared batch outputs; a live service needs a refresh strategy.
+
+For a direct indexed lookup, the expected search work is approximately constant with client count (`O(1)` average dictionary lookup), after the one-time `O(n)` read and map construction for `n` clients. A repeated full-table scan would do work proportional to the number of rows for each request (`O(n)`). This simplified complexity comparison does not include JSON serialization, Python object size, operating-system scheduling, or network delay. The measured endpoint includes route validation and response serialization inside TestClient, but it does not include a production network.
 
 ### 11.3 Cold load versus warm lookup
 
@@ -614,7 +628,7 @@ Small fixtures and the full warehouse answer different questions. The fixture gi
 
 ## 14. Notebook visualizations
 
-The executed notebook 08_fastapi_api_contracts.ipynb explains each chart after it appears. Figures use API responses except the conceptual request-flow drawing.
+The executed notebook 08_fastapi_api_contracts.ipynb explains each chart after it appears. Figures use typed API responses and the same read-only cached warehouse snapshot that backs the endpoints, except the conceptual request-flow drawing.
 
 | # | Visualization | What it teaches | Interpretation boundary |
 | :---: | :--- | :--- | :--- |
@@ -628,10 +642,17 @@ The executed notebook 08_fastapi_api_contracts.ipynb explains each chart after i
 | 8 | Saved action counts by status | Displays final policy outcomes. | Not intervention performance. |
 | 9 | Budget sensitivity | Compares cap, funded count, and scenario net. | Uses assumed uplift and greedy allocation. |
 | 10 | Warmed latency histogram | Shows p50/p95/p99 and 150 ms reference. | Local TestClient, not production time. |
+| 11 | Held-out test score distributions | Compares model scores for the observed inactive and active synthetic outcomes. | A distribution view, not a calibration curve or causal result. |
+| 12 | Client CLV versus brokerage-at-risk | Connects business value, probability-weighted exposure, and persona label. | Scenario values inherit upstream assumptions. |
+| 13 | Cohort rate versus client count | Shows cohort outcome rate alongside its sample support. | No confidence interval is calculated. |
+| 14 | Persona mean score versus mean CLV | Compares average score, value, and persona population size. | Persona names summarize probabilistic clusters. |
+| 15 | Budget-by-uplift sensitivity heatmap | Repeatedly calls the API to vary both scenario inputs. | Uplift remains an assumption, not measured causal ROI. |
 
 The request diagram separates transport from storage and validation. The executive chart uses counts rather than blending denominators. Cohort support belongs beside rates. The client score plot marks configured thresholds, and the value chart keeps INR values together.
 
 The SHAP chart parses signed log-odds contributions from response text and shows the zero baseline. The action chart shows final statuses. The simulator repeats with several budgets. The latency histogram excludes the separately reported snapshot load.
+
+The added held-out score distributions pair the prediction with the observed synthetic test label without mixing training rows into the visual. The value scatter shows why the same CLV can produce different brokerage-at-risk when predicted probability differs. The cohort bubble plot puts support next to rates; it does not manufacture confidence bounds. The persona profile adds client count as bubble size so a small group is not confused with a large segment. The two-input sensitivity heatmap reuses the POST contract for each budget/uplift pair, making the assumption dependence visible instead of presenting a single scenario as a fact. Every chart has its own short interpretation directly beside it in the notebook.
 
 ---
 
@@ -646,12 +667,12 @@ The notebook writes aggregate evidence to [models/artifacts/day09_api_latency_re
 | Negative budget | HTTP 422 through request validation. |
 | Zero scenario budget | Zero funded rows and zero spend. |
 | API suite | Seven TestClient checks passed against fixture and warehouse. |
-| Warm latency sample | Notebook uses 100 requests; pytest gate uses 50. |
-| Warm p95 | 8.32 ms over 100 local TestClient requests; target is below 150 ms. |
+| Warm latency sample | Notebook uses 100 requests; pytest gate uses 50. The executed notebook has 21 numbered code cells and 15 visual outputs. |
+| Warm p95 | 8.57 ms over 100 local TestClient requests; target is below 150 ms. |
 | First request | Reported separately because it loads the process snapshot. |
 | Swagger | /docs and /openapi.json return HTTP 200. |
 
-The measured report covers 15,000 clients and stores request count, warm-up time, p50 (4.15 ms), p95 (8.32 ms), p99 (10.68 ms), max (10.85 ms), threshold, pass/fail, and method. It contains aggregate timing only, not a client response.
+The measured report covers 15,000 clients and stores request count, warm-up time, p50 (7.51 ms), p95 (8.57 ms), p99 (9.19 ms), max (10.18 ms), threshold, pass/fail, and method. It contains aggregate timing only, not a client response.
 
 The 50-request test and 100-request notebook can have slightly different percentile values because local scheduling and machine load vary.
 

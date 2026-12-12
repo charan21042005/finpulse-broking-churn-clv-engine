@@ -1,14 +1,14 @@
 {
   "client_count_in_warehouse": 15000,
   "endpoint": "/clients/{client_id}/risk",
-  "max_latency_ms": 10.850299993762746,
+  "max_latency_ms": 10.182700003497303,
   "measurement_method": "FastAPI TestClient, process-local DuckDB snapshot already warmed",
-  "p50_latency_ms": 4.151099994487595,
-  "p95_latency_ms": 8.316510001168352,
-  "p99_latency_ms": 10.682197995920433,
+  "p50_latency_ms": 7.514149998314679,
+  "p95_latency_ms": 8.569335001084255,
+  "p99_latency_ms": 9.194580999610485,
   "request_count": 100,
   "target_p95_ms": 150.0,
   "target_passed": true,
   "warmup_included_in_statistics": false,
-  "warmup_latency_ms": 868.0015999998432
+  "warmup_latency_ms": 1162.3492000071565
 }

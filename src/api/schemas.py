@@ -16,6 +16,7 @@ class APIModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# Step 3: Describe readiness and portfolio-level responses before client details.
 class HealthResponse(APIModel):
     """Describe service availability and the artifacts loaded from storage."""
 
@@ -53,6 +54,7 @@ class ExecutiveMetricsResponse(APIModel):
     interpretation_note: str
 
 
+# Step 4: Keep signup-month cohort measures grouped in a nested response contract.
 class CohortRetentionItem(APIModel):
     """Describe one signup-month cohort's forward inactivity label rate."""
 
@@ -75,6 +77,7 @@ class CohortRetentionResponse(APIModel):
     interpretation_note: str
 
 
+# Step 5: Define nested client explanation and recommendation contracts.
 class PersonaScores(APIModel):
     """Expose the best-match persona and its four soft membership scores."""
 
@@ -127,6 +130,7 @@ class ClientRiskResponse(APIModel):
     interpretation_note: str
 
 
+# Step 6: Validate caller-supplied what-if controls and cap the returned preview.
 class NBASimulationRequest(APIModel):
     """Set scenario-only budget and uplift assumptions for an NBA re-run."""
 
