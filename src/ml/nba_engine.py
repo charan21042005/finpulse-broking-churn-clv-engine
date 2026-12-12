@@ -32,6 +32,8 @@ RISK_DESK_CONTACT_COST_INR = 1.50
 PORTFOLIO_REVIEW_COST_INR = 2.00
 RM_REVIEW_COST_INR = 1.50
 DIGITAL_NUDGE_COST_INR = 0.25
+# Ignore floating-point dust around zero so a mathematically break-even action is not funded.
+NET_VALUE_TOLERANCE_INR = 1e-9
 # Relative reductions in modeled churn probability are assumptions for sensitivity analysis.
 ACTION_UPLIFT_ASSUMPTIONS = {
     "Zero-Brokerage 15-Day Cashback + Risk Desk Call": 0.20,
@@ -284,7 +286,7 @@ def _allocate_campaign_budget(
     # A positive net value is required before a row competes for limited campaign funds.
     positive_net_mask = (
         result["proposed_action"].ne("Monitor / No Funded Action")
-        & result["expected_net_value_inr"].gt(0)
+        & result["expected_net_value_inr"].gt(NET_VALUE_TOLERANCE_INR)
     )
     candidates = result.loc[positive_net_mask].copy()
     # Highest value per rupee is prioritized; client ID gives deterministic tie-breaking.
@@ -320,7 +322,7 @@ def _allocate_campaign_budget(
     # Separate negative economics from budget deferrals for an auditable reason code.
     negative_net_mask = (
         result["proposed_action"].ne("Monitor / No Funded Action")
-        & result["expected_net_value_inr"].le(0)
+        & result["expected_net_value_inr"].le(NET_VALUE_TOLERANCE_INR)
     )
     result.loc[negative_net_mask, "recommendation_status"] = "non_positive_net_value"
     result.loc[negative_net_mask, "decision_reason"] = (
