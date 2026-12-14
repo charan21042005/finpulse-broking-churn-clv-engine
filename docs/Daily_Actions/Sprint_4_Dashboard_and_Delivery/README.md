@@ -41,7 +41,7 @@ Deliver two coherent stakeholder workflows, validate the application contracts, 
 - `src/ui/app.py`, `src/ui/pages/1_Executive_Retention.py`, and `src/ui/pages/2_Client_Risk_Inspector.py`
 - [`Day_10_Action_Log.md`](./Day_10_Action_Log.md), [`Day_11_Action_Log.md`](./Day_11_Action_Log.md), [`Day_12_Action_Log.md`](./Day_12_Action_Log.md), and the Sprint 4 notebooks
 - [`Day_12_Action_Log.md`](./Day_12_Action_Log.md) with beginner-oriented testing, packaging, and interview explanations
-- [`notebooks/11_delivery_quality_and_interview.ipynb`](../../../notebooks/11_delivery_quality_and_interview.ipynb) with 29 annotated code cells and interactive evidence charts
+- [`notebooks/11_delivery_quality_and_interview.ipynb`](../../../notebooks/11_delivery_quality_and_interview.ipynb) with 32 annotated code cells, 18 visualizations, and plain-language chart interpretations
 - `tests/` SQL integrity, point-in-time leakage, model report, demo bootstrap, and API checks
 - `compose.yaml`, `Dockerfile`, and `.github/workflows/day12-quality.yml` for the reproducible demo and CI smoke run
 - [`assets/finpulse_day12_walkthrough.gif`](../../../assets/finpulse_day12_walkthrough.gif) and [`scripts/build_day12_walkthrough.py`](../../../scripts/build_day12_walkthrough.py) for the animated project overview

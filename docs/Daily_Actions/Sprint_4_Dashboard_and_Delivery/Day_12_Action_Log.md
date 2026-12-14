@@ -50,7 +50,7 @@
 | Clean checkout behavior | An empty Compose warehouse receives a 16-row deterministic synthetic presentation fixture. A pre-existing database with `client_scores` is preserved. |
 | CI | GitHub Actions runs `pytest -v`, validates Compose configuration, builds the images, waits for healthy API/UI services, and checks a client-search response. |
 | Demo asset | `assets/finpulse_day12_walkthrough.gif` is an animated architecture and metric walkthrough for GitHub; it is not a recording of live browser interaction. |
-| Notebook | `11_delivery_quality_and_interview.ipynb` explains test scope and renders 15 Plotly figures for split composition, PR-AUC, lift, gates, calibration, latency, API coverage, architecture, policy status, and handoff. |
+| Notebook | `11_delivery_quality_and_interview.ipynb` explains test scope and renders 18 Plotly figures for split composition, signup chronology, PR-AUC, capacity lift, gates, calibration, latency, API coverage, architecture, policy status, and handoff. |
 | Known environment limit | Docker Engine was unavailable in the local Windows session. Compose YAML validation passed locally; the GitHub Actions job performs the actual image-build and service smoke test after push. |
 
 ### Day 12 files
@@ -65,7 +65,7 @@
 | [`compose.yaml`](../../../compose.yaml) | Starts the API and UI, waits on API readiness, exposes local ports, and retains warehouse data in a named volume. |
 | [`.dockerignore`](../../../.dockerignore) | Keeps notebooks, local environments, generated warehouse data, and model binaries out of the image build context. |
 | [`.github/workflows/day12-quality.yml`](../../../.github/workflows/day12-quality.yml) | Runs Python quality checks and a Compose build/health/client-search smoke job on pushes and pull requests to `main`. |
-| [`notebooks/11_delivery_quality_and_interview.ipynb`](../../../notebooks/11_delivery_quality_and_interview.ipynb) | Executed beginner walkthrough with 29 commented code cells and 15 rendered interactive Plotly charts. |
+| [`notebooks/11_delivery_quality_and_interview.ipynb`](../../../notebooks/11_delivery_quality_and_interview.ipynb) | Executed beginner walkthrough with 32 commented code cells and 18 rendered interactive Plotly charts. |
 | [`README.md`](../../../README.md) | Quickstart, Compose launch, current quality-gate evidence, and animated walkthrough. |
 
 ## 2. Why delivery work is part of data science
@@ -252,6 +252,50 @@ This is a meaningful quality gate even when it identifies a shortfall. A failed 
 
 ROC-AUC measures how often a randomly selected positive receives a higher score than a randomly selected negative. It is useful, but with many negatives, the false-positive-rate axis may make a weak positive-class precision profile look reasonable. AP and top-capacity lift are more aligned with an imbalanced RM prioritization workflow. We report metrics together rather than claiming one scalar captures all model quality.
 
+### 6.7 Read the model result as a decision, not just as a score
+
+The test cohort's positive rate is approximately 0.1636. If a model assigned random rankings, its expected average precision would be around that prevalence. The selected XGBoost average precision is about 0.2074, above that reference, but the improvement is modest and does not meet the 0.72 roadmap target. LightGBM's result is about 0.1781, also only slightly above prevalence.
+
+The top-20% lift translates ranking into a limited RM-capacity question. The test metric report covers 585 scored clients for these model comparisons; twenty percent is 117 clients. LightGBM's top slice has precision near 0.1812, compared with overall test prevalence near 0.1636:
+
+```text
+Lift@20% = Precision in the selected 20% / Overall positive rate
+         = 0.1812 / 0.1636
+         about 1.11x
+```
+
+If 117 clients are the available outreach capacity, a lift of 1.11 means that this slice contains only a little more churn concentration than selecting at random. It does **not** mean outreach prevents 1.11 times as much churn. That would require a randomized or otherwise credible intervention-effect study.
+
+AP and lift answer different questions. AP summarizes how positives rise through the ranked list across thresholds. Lift@20% evaluates one specific staffing capacity. The operating team must choose metrics that match intervention budget and the cost of missed or unnecessary calls.
+
+Three added notebook views deepen the diagnosis: signup chronology shows the ordered train, validation, and test cohorts; an AP chart compares model scores with test prevalence and the roadmap target; a capacity-slice chart reconstructs precision and lift from the saved report. These visuals improve interpretation but add no evidence beyond that report.
+
+### 6.8 Classification is not causal uplift modeling
+
+The model output answers: which clients resemble historical clients who became inactive?
+
+It does not answer: which clients will stay active because they receive an offer? For a client, we cannot observe both possible outcomes at once:
+
+```text
+Y(1) = outcome if the client receives the offer
+Y(0) = outcome if the client does not receive the offer
+Treatment effect = Y(1) - Y(0)
+```
+
+This missing alternative is the **counterfactual problem**. A churn classifier estimates risk under the historical data-generating process; it does not estimate the difference between treatment and no treatment. A causal uplift study usually needs randomized treatment/control assignments or a defensible quasi-experimental design with explicit assumptions.
+
+The policy engine's financial quantities should therefore be read in stages:
+
+```text
+Brokerage-at-Risk = calibrated P(churn) * estimated 12-month brokerage CLV
+Expected Retained Brokerage = P(churn) * assumed action uplift * CLV
+Expected Net Value = Expected Retained Brokerage - campaign cost
+```
+
+The probability is calibrated on the Day 5 validation experiment; the CLV is a forecast; and the action uplift is a business assumption in this version. Multiplying those values creates a useful **scenario ranking** for policy exploration, but the result is not realized savings, an observed causal effect, or a guaranteed return. Calibration cannot make a wrong causal assumption correct.
+
+A mature follow-up would record eligible clients, randomized assignment, offer delivery, actual cost, and future brokerage over a fixed horizon. It would compare outcomes by assigned group, quantify uncertainty, check non-compliance, and monitor whether the treatment effect varies by client segment. The resulting measured uplift could then replace the current assumption.
+
 ## 7. Docker and Compose from first principles
 
 ### 7.1 Image, container, and service
@@ -302,6 +346,25 @@ The Docker build context is the set of files sent to the image builder. Without 
 
 The API uses a named volume at `/var/lib/finpulse`. When empty, the startup command creates the fixed demo warehouse. `docker compose down` stops and removes containers but retains this named volume. `docker compose down --volumes` also removes the stored database. The latter is useful for resetting the demo but deletes the persisted container data, so it is intentionally an explicit command.
 
+### 7.7 Trace one clean startup
+
+```mermaid
+sequenceDiagram
+    participant D as Docker Compose
+    participant A as API container
+    participant V as Named warehouse volume
+    participant U as Streamlit container
+    D->>A: Build image and create API service
+    A->>V: Open configured DuckDB path
+    A->>V: Seed demo clients only if no score table exists
+    A-->>D: /health begins responding
+    D->>U: Start UI after API health is healthy
+    U->>A: Request dashboard and client data over service DNS
+    D-->>D: Check both health endpoints
+```
+
+The health check confirms whether the process is serving the expected route. `depends_on: condition: service_healthy` waits for that signal. It does not guarantee that every downstream query or chart succeeds, which is why the API/UI tests and CI client-search request remain separate checks.
+
 ## 8. The clean-checkout Compose demo fixture
 
 ### 8.1 Why is a fixture needed?
@@ -339,6 +402,20 @@ The Compose job depends on the test job, so image startup is attempted after the
 
 The workflow grants read-only repository contents. It does not publish a Docker image, modify GitHub Pages, or deploy to a cloud. It validates the source in the repository. Publishing would require a registry, credentials, and a deployment target, none of which are configured by this project.
 
+### 9.4 What each pipeline stage proves
+
+| Stage | What a pass supports | What it cannot establish by itself |
+| :--- | :--- | :--- |
+| Python dependencies install | Declared packages resolve in the selected CI Python version. | Compatibility with every Python version or operating system. |
+| `pytest -v` | Authored assertions pass for their fixtures and saved reports. | That every production edge case is represented. |
+| `docker compose config` | The Compose document parses and normalizes. | That image layers build or the app starts. |
+| `docker compose up --build` | The Dockerfile and build context produce runnable containers. | Performance under realistic concurrent load. |
+| Health polling | API and UI readiness routes respond inside the Compose network. | Correctness of every screen, route, or query. |
+| Demo client search | The clean fixture is queryable through one HTTP route. | Accuracy of example values as trained predictions. |
+| `down --volumes` | The CI runner is cleaned after the job. | Persistence behavior in a user-managed environment. |
+
+A green CI result means these engineering contracts passed. It does not certify that the churn model meets its target, that intervention uplift is causal, or that the app has been deployed to production.
+
 ## 10. Files and implementation walkthrough
 
 ### 10.1 SQL and metric tests
@@ -366,6 +443,51 @@ The YAML workflow has separate Python and Compose jobs. Each action is named so 
 ### 10.5 README, action log, and interview notebook
 
 The root README now gives local tests and container commands, explains the clean-clone demo behavior, points to the honest quality-gate result, and embeds the animated project walkthrough. This Day 12 log explains concepts and code. The notebook presents numeric evidence and visual rehearsal material.
+
+### 10.6 Walk through the new code from input to result
+
+#### Shared path configuration: `src/config.py`
+
+`PROJECT_ROOT` is computed from the file location instead of the shell's current folder. `WAREHOUSE_PATH` defaults to `data/warehouse/finpulse_broking.duckdb`, while `FINPULSE_WAREHOUSE_PATH` can supply a container path. `Path.expanduser()` expands a home-directory marker. Local scripts and the API share the same default, and Compose redirects both to the mounted volume.
+
+#### Demo fixture: `src/demo_data.py`
+
+1. Constant lists define four personas, channels, action names, assumed relative uplifts, and example campaign costs. Fixed values keep the fixture deterministic.
+2. `_demo_client_rows()` loops over 16 indexes and builds a dictionary per synthetic client. Modulo (`index % 4`) cycles through personas; arithmetic varies probabilities, balances, and contribution values.
+3. `create_demo_warehouse()` resolves its path and opens DuckDB. It checks `SHOW TABLES` before writing. If `client_scores` exists, it returns `False`; unrelated existing tables without a score table cause a safe error instead of an overwrite.
+4. The function creates score, SHAP-explanation, and NBA-proposal tables using fields expected by the API repository.
+5. Field lists define insert order. SQL uses `?` placeholders and `executemany` passes values separately. This keeps values separate from SQL text and aligns records by `client_id`.
+6. The function returns whether it seeded data. `main()` parses the command line and reports the configured path. The `if __name__ == "__main__"` guard prevents imports from unexpectedly modifying a database.
+
+Rows carry `score_cohort_role="demo_fixture"`. Their probabilities, personas, SHAP attributions, ROI, and action assumptions are hand-built display examples, not fitted model outputs. No client contact or campaign occurs.
+
+#### Constraint and leakage tests: `tests/test_data_quality.py`
+
+`tmp_path` creates a unique temporary directory for each test. DuckDB executes the repository's actual DDL there. One valid parent client is inserted, then invalid age and orphan-trade writes are expected to raise `ConstraintException`. These are negative tests: they prove invalid states are rejected.
+
+Leakage checks load SQL source, isolate selected CTE sections, and assert that each event source retains its cutoff. This is fast protection against removing a guard. It is not a complete semantic proof: a future query rewrite could alter aliases or formatting. Runtime feature audits and repeated cutoff-based backtests provide additional validation.
+
+#### Metric report tests: `tests/test_model_quality.py`
+
+The first test sends known labels and scores into scikit-learn. Since positives rank ahead of negatives, expected average precision is 1.0. The report test checks AP and ROC-AUC bounds and recalculates each gate boolean from the saved metric and threshold. A failed target remains failed. This is a report-truth test, not proof of strong model performance.
+
+#### Demo API test: `tests/test_demo_data.py`
+
+The test creates a warehouse under `tmp_path`, clears the cached API snapshot, and creates a FastAPI app pointed at that file. It calls health, search, and risk routes. For SHAP, it reconstructs the model margin as `base_value + sum(contributions)` and checks a small floating-point tolerance. A second bootstrap must return `False`, proving the same database is not seeded twice.
+
+#### Compose, Docker, and runtime dependencies
+
+`Dockerfile` uses Python 3.11 slim, installs the Linux `libgomp` runtime required by tree-model dependencies, installs the smaller serving dependency list, copies API/UI source and the NBA policy report, and runs as a non-root user. `EXPOSE` documents service ports; Compose publishes them to loopback.
+
+`compose.yaml` creates two processes from that image. The API bootstraps the demo DB and starts Uvicorn. The UI calls `http://api:8000`; `api` is a Compose DNS name on the private project network. The persistent DuckDB volume belongs to the API. Python's standard-library HTTP client powers the health checks.
+
+`requirements-serving.txt` lists packages imported in direct API/UI code and the NBA policy's lazy model path. A separate file keeps notebook packages out of the image while installing dependencies needed only when an endpoint is called.
+
+#### CI workflow and project animation
+
+The first workflow job installs `requirements.txt` under Python 3.11 and runs pytest. The second waits for that job, parses Compose YAML, builds both services, polls health for up to three minutes, and asks the live API to find the 16 `FPDEMO` records. `if: always()` runs cleanup even after failure. The workflow has no image-publish credential.
+
+`scripts/build_day12_walkthrough.py` draws six Pillow frames with one palette and layout, then exports an optimized looping GIF. Its metric values are static text in the script, so they should be reviewed if the benchmark report changes. The GIF is an explanatory overview, not captured browser footage.
 
 ## 11. Reproduce the Day 12 delivery
 
@@ -420,7 +542,7 @@ Push a branch or open a pull request targeting `main`. The workflow then runs un
 
 ## 12. Notebook charts and how to read them
 
-The Day 12 notebook uses 29 numbered code cells and has been executed successfully with 15 rendered Plotly figures. It builds interactive views for test coverage, test distribution, cohort size and churn prevalence, model AP and lift targets, ranking metrics, gate attainment, Brier calibration, latency, API coverage, CI stages, architecture, NBA policy status, and a final metric scorecard. Each chart has an explanatory note and explicit units where applicable.
+The Day 12 notebook uses 32 numbered code cells and has been executed successfully with 18 rendered Plotly figures. It builds interactive views for test coverage, test distribution, cohort size and churn prevalence, signup chronology, AP versus prevalence, capacity-slice lift reconstruction, model AP and lift targets, ranking metrics, gate attainment, Brier calibration, latency, API coverage, CI stages, architecture, NBA policy status, and a final metric scorecard. Each chart has an explanatory note and explicit units where applicable.
 
 | Figure | Question | Interpretation rule |
 | :--- | :--- | :--- |

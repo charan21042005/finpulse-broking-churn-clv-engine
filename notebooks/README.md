@@ -32,7 +32,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`08_fastapi_api_contracts.ipynb`](./08_fastapi_api_contracts.ipynb) | Typed REST contracts, live TestClient responses, cohort/client-risk analysis, scenario simulation, and 15 visualizations | **Day 9 complete; warm p95 8.57 ms** |
 | [`09_executive_retention_dashboard.ipynb`](./09_executive_retention_dashboard.ipynb) | API-first Streamlit dashboard data walkthrough, signup cohort heatmap, persona/channel summaries, server-filter checks, and 12 Plotly visuals | **Day 10 complete** |
 | [`10_client_risk_inspector.ipynb`](./10_client_risk_inspector.ipynb) | API-first client lookup, probability and value plots, GMM memberships, exact SHAP waterfall/additivity, action economics, and uplift sensitivity | **Day 11 complete** |
-| [`11_delivery_quality_and_interview.ipynb`](./11_delivery_quality_and_interview.ipynb) | Executed, beginner-commented test strategy, temporal split diagnostics, PR-AUC/lift gate audit, calibration, API/CI architecture, latency, and 15 rendered Plotly visuals | **Day 12 complete** |
+| [`11_delivery_quality_and_interview.ipynb`](./11_delivery_quality_and_interview.ipynb) | Executed, beginner-commented test strategy, signup chronology, AP baseline, capacity-slice lift reconstruction, calibration, API/CI architecture, latency, and 18 rendered Plotly visuals | **Day 12 complete** |
 
 ## ✍️ Notebook Conventions
 
