@@ -35,7 +35,12 @@
 12. [Verification checklist](#12-verification-checklist)
 13. [Known interpretation boundaries](#13-known-interpretation-boundaries)
 14. [Spaced recall and interview practice](#14-spaced-recall-and-interview-practice)
-15. [Day 12 handoff](#15-day-12-handoff)
+15. [From the browser event to the final decision card](#15-from-the-browser-event-to-the-final-decision-card)
+16. [Worked examples and unit checks](#16-worked-examples-and-unit-checks)
+17. [Notebook visual lab and chart interpretation](#17-notebook-visual-lab-and-chart-interpretation)
+18. [Code walkthrough at function level](#18-code-walkthrough-at-function-level)
+19. [Verification evidence and troubleshooting](#19-verification-evidence-and-troubleshooting)
+20. [Day 12 handoff](#20-day-12-handoff)
 
 ---
 
@@ -372,9 +377,241 @@ Try answering these aloud before reading the key idea:
 6. Explain that the selected client can be deferred by portfolio budget and the sensitivity curve is assumption-based.
 7. Close with the next validation step: test coverage, reproducible setup, and a concise honest project demo.
 
-## 15. Day 12 handoff
+## 15. From the browser event to the final decision card
 
-The two stakeholder workflows now exist: executive cohort/segment analysis and single-client risk inspection with SHAP and scenario controls. Day 12 should consolidate test and data-quality evidence, make setup reproducible from a clean checkout, inspect the app's failure states, and prepare a short demo that clearly labels synthetic outputs and scenario assumptions.
+This section follows one complete interaction as if we were tracing it with a debugger. It is useful because a working chart can hide a broken contract. Following the same selected ID through the request path lets us check that every displayed quantity belongs to the same client and scenario.
+
+### 15.1 Search is a small read operation
+
+The Streamlit page starts with a text input. When the user types `FP000105`, Streamlit reruns the page with that widget value. The page calls `GET /clients/search` with the string as a query parameter and requests a maximum of 20 matches. FastAPI trims whitespace, uses a case-insensitive substring match against the cached identifier keys, sorts the matches, and returns only three fields per row.
+
+That endpoint is a **read model**: its shape is designed for the UI search task, not as a general-purpose export. The limit is validated from 1 through 50 by FastAPI. The response has both `total_matches` and the bounded `clients` list: total tells the UI whether more results exist; the page only renders the bounded subset.
+
+### 15.2 Selection resolves an ID to a full response
+
+The visible dropdown label combines ID, persona, and probability for convenient disambiguation. The selected label maps back to the original API object, and its `client_id` is inserted into the risk route path. A 404 is a normal domain response when an ID was typed incorrectly or is no longer in the scored snapshot. The page catches a transport or HTTP exception and presents a helpful state rather than drawing a stale figure.
+
+The response contains nested objects. `persona` groups a winning name and membership scores. `shap` groups availability, source, output scale, base and model margins, exact feature rows, and driver summaries. `next_best_action` groups the saved rule proposal and economics. Nesting gives one resource a coherent shape and keeps unrelated portfolio aggregates out of this endpoint.
+
+### 15.3 The dashboard does presentation work
+
+The page formats the API's numeric values. Formatting a float such as `0.173` as `17.3%` changes only its display, not its value. It uses INR formatting for money fields and labels SHAP contributions as log-odds. It does not multiply churn probability by CLV again; the API already returns the brokerage-at-risk measure.
+
+This prevents two definitions of a measure from drifting. If the risk formula changes, the authoritative API response changes and every consumer can use that same field. A UI should not maintain its own private version of feature or business arithmetic.
+
+### 15.4 What changes when a slider moves?
+
+Streamlit reruns its script when a slider changes. The page sends the selected ID, current budget, uplift multiplier, and preview limit to `POST /simulate/nba`. Pydantic checks the request fields and bounds. The API then creates a fresh DataFrame copy from the saved recommendation rows; copying prevents one request's scenario edits from changing the cached snapshot used by another request.
+
+The simulation route recalculates expected retained brokerage and net value under the requested assumption. It calls the existing deterministic budget allocator. The API returns two levels of result:
+
+1. **Portfolio level:** candidate/funded/deferred counts, spend, remaining budget, retained-value scenario, and expected net scenario value.
+2. **Selected-client level:** action, allocation status, estimated cost, expected retained brokerage, expected net scenario value, and budget rank.
+
+This distinction explains a potentially surprising result: the selected client can show `budget_deferred` even if its own expected net value is positive. A shared budget is allocated across candidates; an individual value does not guarantee selection.
+
+### 15.5 Why scenario calls should be treated as temporary
+
+The API uses an in-memory copy and returns a response. It does not update the recommendation table, add a campaign event, or contact a client. When the page reruns, the scenario is calculated from the saved baseline proposals and new widget values. This makes the control reproducible and safe for exploration, but it is not an operational campaign launcher.
+
+## 16. Worked examples and unit checks
+
+### 16.1 Convert one raw margin to a probability
+
+Suppose a tree model's raw margin is `m = 0.80`. The logistic transform is:
+
+```text
+sigmoid(0.80) = 1 / (1 + exp(-0.80)) = approximately 0.690
+```
+
+That is the uncalibrated probability corresponding to the raw margin under the logistic link. If the validation-fitted isotonic calibrator maps it to `0.63`, the served calibrated probability is 63%. The Day 11 gauge should display 63%. SHAP still sums to the margin `0.80`, because the stored feature attributions explain the raw tree output before this later calibration mapping.
+
+The logit link is nonlinear. For example, adding `+0.2` raw margin to `0.0` changes sigmoid probability from 50.0% to about 55.0%, while adding `+0.2` to a margin of `2.0` changes probability from about 88.1% to 90.0%. The same margin contribution does not mean the same percentage-point change everywhere.
+
+### 16.2 A small SHAP reconstruction
+
+Assume the reference margin is `-0.20` and three features contribute `+0.50`, `-0.10`, and `+0.05`:
+
+```text
+base margin                  -0.20
+recent F&O loss               +0.50
+trade frequency               -0.10
+support escalation            +0.05
+                              -----
+reconstructed raw margin      +0.25
+```
+
+The final model margin is `0.25`. Its logistic probability is about 56.2%, before calibration. A waterfall expresses the running sum in this order. Attribution values do not depend on the visual bar order; sorting by absolute magnitude is only a display choice.
+
+### 16.3 Why aggregate hidden features by signed sum
+
+Imagine the full SHAP values include twelve visible and forty hidden feature contributions. The waterfall must keep:
+
+```text
+base + sum(12 visible values) + sum(40 hidden values) = full model margin
+```
+
+Summing the forty **signed** values into one remainder bar preserves the endpoint. Summing their absolute values would not preserve the endpoint. Dropping the hidden group would also break additivity. The notebook separately uses absolute magnitude when ranking, because positive and negative effects should both count as large for display selection.
+
+### 16.4 Brokerage-at-risk example
+
+Suppose calibrated inactivity probability is `0.18` and estimated 12-month brokerage CLV is INR 2,500:
+
+```text
+Brokerage at risk = 0.18 * INR 2,500 = INR 450
+```
+
+This expected-value-style number is not a bill or certain future loss. It helps compare accounts on a common probability-times-value scale. The same probability for a client with INR 20,000 CLV would produce INR 3,600, which shows why probability alone is not a revenue prioritization rule.
+
+### 16.5 Offer-scenario example with a budget gate
+
+Assume the rule engine proposes a review costing INR 25. The saved relative uplift assumption is 0.20 and calibrated probability is 0.30. At multiplier 1.5:
+
+```text
+scenario uplift = 0.20 * 1.5 = 0.30
+assumed probability reduction = 0.30 * 0.30 = 0.09
+if CLV is INR 2,000, retained brokerage scenario = 0.09 * INR 2,000 = INR 180
+net scenario value = INR 180 - INR 25 = INR 155
+```
+
+The `0.20` uplift is a configured assumption, not observed causal evidence. If this candidate is ranked after the budget is exhausted, the allocator still reports the client-level arithmetic but marks the action deferred. Status is a separate decision dimension from expected net value.
+
+### 16.6 Units and basic invariants
+
+| Field | Unit or range | Useful check |
+| :--- | :--- | :--- |
+| `calibrated_churn_probability` | probability `[0, 1]` | Must be between 0 and 1 inclusive. |
+| `brokerage_clv_12m_inr` | INR, nonnegative project estimate | Must not be negative under the API schema. |
+| `brokerage_at_risk_inr` | INR, nonnegative expected-value scenario | Usually equals calibrated probability times CLV, within rounding. |
+| `contribution_log_odds` | signed raw-margin contribution | Can be positive or negative; it is not currency or percent. |
+| `base_value_log_odds` | signed raw reference margin | Same model-output scale as each contribution. |
+| `model_log_odds` | signed XGBoost raw margin | Base plus all contributions should reconstruct it. |
+| `relative_uplift_multiplier` | scenario multiplier `[0, 5]` | 1.0 preserves the saved assumption, 0.0 removes its benefit. |
+| `campaign_budget_inr` | INR, nonnegative | Funded cost total must not exceed it. |
+
+## 17. Notebook visual lab and chart interpretation
+
+The notebook contains numbered code cells and places interpretation notes beside the outputs. A useful habit is to read each chart title, axes, units, cohort/client population, and then the explanatory paragraph. Do not infer more than the chart measures.
+
+### API and data-shape visuals
+
+The opening cells show readiness and a sample of bounded client-search matches. These are not decorative charts: the result table establishes exactly what the UI receives and demonstrates that the search contract does not contain raw training features. The selected-client summary then shows the full nested payload in a beginner-readable series.
+
+### Probability and value visuals
+
+The gauge presents one calibrated score on a fixed 0–100% axis. The color bands are illustrative regions and are explicitly not policy thresholds. The value chart compares the client's CLV and brokerage-at-risk scenario. Because risk is calculated from probability times CLV, the two bars are mathematically related; the figure should not be described as independent measures.
+
+The expanded comparison section samples clients until it has representatives from the available GMM personas. It adds:
+
+1. A horizontal probability chart, which compares saved client scores without implying calibrated scores are rankings of guaranteed outcomes.
+2. A CLV versus brokerage-at-risk scatter, where color identifies most-likely persona and point size encodes probability. Brokerage-at-risk is structurally related to both axes, so a rising pattern partly follows the formula itself.
+3. A membership heatmap, which makes the four soft GMM component scores comparable across example clients. Each row should sum approximately to one when all components are available.
+
+### Model-explanation visuals
+
+The waterfall shows the additively ordered path from base to raw margin. The signed bar chart separates upward and downward local effects. The reconstruction comparison shows the full model margin beside the sum rebuilt from the base and all contributions. The SHAP magnitude chart ranks absolute effects and shows the cumulative share of total absolute attribution; it is a local explanation for the selected client and must not be presented as population-wide feature importance.
+
+The margin-link plot places the raw margin on the x-axis and its sigmoid transform on the y-axis, then marks the client's raw-margin probability and separately calibrated probability. It teaches why the SHAP plot and probability gauge differ. The isotonic mapping may be a step-like empirical curve; a single client point cannot reveal the shape of that calibration function.
+
+### Policy-scenario visuals
+
+The existing uplift chart keeps the budget fixed while changing the assumed multiplier. Additional scenario charts vary budget at a fixed multiplier and show selected-client status/value across the multiplier grid. These visuals demonstrate allocator behavior: more budget can fund additional candidates, while larger assumed uplift can change eligibility and rank. They are not lift curves measured from actual treatment outcomes.
+
+### Figure checklist
+
+| Figure family | What it teaches | What it does not establish |
+| :--- | :--- | :--- |
+| Search-result and client summary | API response shape and client selection | General population quality by itself |
+| Probability gauge and margin link | Probability scale versus raw-margin scale | Individual certainty or causal risk |
+| CLV/risk bars and client comparison | Value-adjusted prioritization | Broker profit or guaranteed loss |
+| Persona bars/heatmap | Soft clustering membership and overlap | Permanent demographic identity |
+| SHAP waterfall/signed bars | Local model decomposition and direction | Causes of inactivity |
+| Scenario lines/bars | Sensitivity to policy assumptions and budget | Real treatment effectiveness |
+
+## 18. Code walkthrough at function level
+
+### 18.1 API repository: why inspect the actual columns?
+
+The SHAP artifact is wide: each feature contribution is stored in a column whose name begins with `shap__`. The repository asks DuckDB for the table's actual schema, selects known summary fields, and appends all columns with that prefix. It quotes each discovered identifier before placing it into the SELECT statement. This is essential because generated one-hot category names may contain punctuation such as hyphens. Quoting treats a feature name as an identifier instead of letting SQL interpret punctuation as an operator.
+
+The CSV fallback reads the header first, selects the same wanted columns, and then loads only those columns. If a SHAP artifact is missing, the rest of risk data can still load; the response says that explanation is unavailable. This is a deliberate graceful-degradation contract: a cached probability is useful even if a local explanation file has been removed.
+
+### 18.2 API model: make units part of the name
+
+`SHAPContribution` pairs `feature_name` with `contribution_log_odds`. A generic field called `value` would force every consumer to guess its unit. Pydantic's `FiniteFloat` rejects infinity and NaN, while the `extra="forbid"` base class catches undeclared payload drift. `feature_contributions` has an empty-list default so older fixtures and unavailable explanations remain valid API objects.
+
+`ClientSearchItem` intentionally omits CLV, trade history, support fields, and attribution data. The search endpoint returns enough to identify a row, and the user must explicitly select a client before receiving the detailed risk response.
+
+### 18.3 API route: protect optional scenario context
+
+The selected `client_id` field on `NBASimulationRequest` is optional so existing portfolio-only simulation callers remain compatible. The handler first runs the normal allocation over all candidates. Only after that does it look up the selected row in the allocated copy. Returning its actual post-allocation status is more informative than running an isolated one-client allocator, because the portfolio budget is shared.
+
+### 18.4 UI helper functions
+
+`get_api_payload` and `post_api_payload` centralize URL construction, timeout use, HTTP status handling, and JSON decoding. A timeout prevents the UI from waiting forever if the local API is down. `format_client_option` makes a readable dropdown caption while the dictionary maps that caption to the original `client_id`.
+
+This helper layer also gives tests a narrow seam: AppTest replaces `requests.get` and `requests.post` with deterministic fake responses, so interface behavior can be checked without depending on a live server.
+
+### 18.5 UI waterfall aggregation in order
+
+1. Convert the returned contribution rows to a DataFrame.
+2. Sort by absolute contribution magnitude, not signed contribution, so strong negative and positive values both appear.
+3. Keep twelve rows for display and slice the remaining rows into a separate frame.
+4. Begin with an absolute bar at the baseline margin.
+5. Append each visible SHAP value as a relative bar.
+6. Append the signed sum of hidden contributions if any remain.
+7. Append a total bar using the stored model margin.
+8. Recompute the sum from all exact API rows and show the reconstruction beside the stored additivity error.
+
+The chart's visible bars and check use the same raw response values. The check is informative: it catches missing columns, accidental percentage conversion, and serialization issues before a user relies on the display.
+
+### 18.6 UI sensitivity grid
+
+The slider uses 0.1 increments from 0.0 to 2.0 to make interactive inspection practical. The chart uses a fixed five-point grid so the shape remains comparable after a rerun. Each point sends a fresh scenario request with identical budget and client ID; only the uplift multiplier changes. The detail table includes funded count and spend because net value alone can hide a different allocation mix.
+
+## 19. Verification evidence and troubleshooting
+
+### Completed checks
+
+| Check | Result | Why it matters |
+| :--- | :--- | :--- |
+| API contract and scenario tests | 9 repository tests passed | Includes API fixtures, client search, exact SHAP reconstruction, UI state, and the local warehouse performance check. |
+| Real warehouse client lookup | Passed | Exercises the wide generated SHAP schema and a scored client from the prepared data. |
+| Streamlit AppTest | Passed | Confirms metrics and charts render, then checks that selecting another client sends its ID to the API. |
+| Notebook execution | Passed | 26 numbered code cells executed with 16 Plotly chart outputs, including the expanded multi-client, margin-link, SHAP concentration, and budget-sensitivity visuals. |
+| Python compile check | Passed | Confirms edited Python source parses and compiles. |
+| Whitespace check | Passed | `git diff --check` found no patch whitespace errors. |
+
+### Troubleshooting by symptom
+
+| Symptom | Likely cause | Check or correction |
+| :--- | :--- | :--- |
+| Search shows no matches | Query prefix does not exist or search has whitespace | Try a shorter ID prefix; API matches IDs case-insensitively after trimming. |
+| Page says API unavailable | Uvicorn is stopped, wrong URL, or API startup cannot read the warehouse | Open `/health`, inspect terminal output, and set `FINPULSE_API_URL` if needed. |
+| Risk cards render but waterfall is absent | That client has no cached SHAP row or artifact is unavailable | Read the response's `shap.available`, `source`, and `message` fields. |
+| DuckDB reports missing/invalid identifier | A generated feature column contains punctuation | Confirm discovered columns are double-quoted in the SHAP SELECT list. |
+| Waterfall endpoint differs from stored margin | Contribution columns were omitted or altered | Compare count, raw values, `base + sum(phi)`, model margin, and additivity error. |
+| Slider scenario returns 503 | Day 8 recommendation artifact is missing or incomplete | Run the policy preparation workflow and confirm its expected columns exist. |
+| Client status is budget-deferred | Other candidates consumed the fixed shared budget | Increase the scenario budget or inspect the policy rank; do not infer that the client has negative net value. |
+| Notebook imports fail | Kernel is not using the project root/environment | Launch Jupyter from the repository root using the `.venv` kernel and execute from top to bottom. |
+| Notebook charts are blank | Plotly renderer or output state issue | Re-run the chart cells and confirm their input response/dataframe is non-empty. |
+
+### Re-run commands
+
+```powershell
+# Run every current project test from the same virtual environment.
+.venv\Scripts\python.exe -m pytest -q
+
+# Compile the application and test modules to catch syntax/import parsing issues.
+.venv\Scripts\python.exe -m compileall -q src tests
+
+# Verify the committed patch has no trailing whitespace errors.
+git diff --check
+```
+
+## 20. Day 12 handoff
+
+The two stakeholder workflows now exist: executive cohort/segment analysis and single-client risk inspection with SHAP and scenario controls. Day 12 should consolidate test and data-quality evidence, make setup reproducible from a clean checkout, inspect both application failure states, make the notebook and environment setup straightforward for a new learner, and prepare a short demo that clearly labels synthetic outputs and scenario assumptions.
 
 ---
 
