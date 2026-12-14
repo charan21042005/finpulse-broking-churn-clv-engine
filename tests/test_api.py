@@ -60,6 +60,14 @@ def api_client(tmp_path: Path) -> TestClient:
                 ),
             ],
         )
+        # Day 10 metrics come from explicit prepared warehouse fields.
+        connection.execute("ALTER TABLE client_scores ADD COLUMN acquisition_channel VARCHAR")
+        connection.execute("ALTER TABLE client_scores ADD COLUMN current_month_trade_count INTEGER")
+        connection.execute("ALTER TABLE client_scores ADD COLUMN portfolio_current_value_inr DOUBLE")
+        connection.execute("UPDATE client_scores SET acquisition_channel = 'Organic'")
+        connection.execute("UPDATE client_scores SET current_month_trade_count = 2 WHERE client_id = 'FP000001'")
+        connection.execute("UPDATE client_scores SET current_month_trade_count = 0 WHERE client_id <> 'FP000001'")
+        connection.execute("UPDATE client_scores SET portfolio_current_value_inr = 1000.0")
         connection.execute(
             """
             CREATE TABLE client_shap_explanations (
@@ -145,6 +153,22 @@ def test_health_and_executive_metrics(api_client: TestClient) -> None:
     assert metrics["forward_inactivity_label_count"] == 1
     assert metrics["funded_recommendation_count"] == 1
     assert metrics["simulated_campaign_spend_inr"] == 1.0
+    assert metrics["active_trader_count"] == 1
+    assert metrics["total_aum_inr"] == 3000.0
+
+    # Dashboard segment and filter contracts are built from the same client scores.
+    segments = api_client.get("/segments/distribution?grouping=persona")
+    assert segments.status_code == 200
+    assert sum(row["client_count"] for row in segments.json()["segments"]) == 3
+    filtered_cohorts = api_client.get(
+        "/cohorts/retention", params={"acquisition_channel": "Organic"}
+    )
+    assert sum(row["client_count"] for row in filtered_cohorts.json()["cohorts"]) == 3
+    empty_filter = api_client.get(
+        "/cohorts/retention", params={"acquisition_channel": "Not a channel"}
+    )
+    assert empty_filter.status_code == 200
+    assert empty_filter.json()["cohorts"] == []
 
 
 # Step 4: Check cohort counts, scores, driver payloads, and 404 behavior.

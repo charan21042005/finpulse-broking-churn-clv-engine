@@ -11,7 +11,7 @@ import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParameter, Query, Request
 from fastapi.responses import JSONResponse
 
-from src.api.repository import DataSnapshot, RepositoryUnavailable, load_snapshot
+from src.api.repository import DataSnapshot, RepositoryUnavailable, summarize_cohorts, load_snapshot
 from src.api.schemas import (
     ClientRiskResponse,
     CohortRetentionResponse,
@@ -23,6 +23,8 @@ from src.api.schemas import (
     PersonaScores,
     SHAPExplanation,
     SimulationClient,
+    SegmentDistributionItem,
+    SegmentDistributionResponse,
 )
 from src.config import OBSERVATION_CUTOFF, WAREHOUSE_PATH
 
@@ -167,6 +169,8 @@ def create_app(
                 key: metrics[key]
                 for key in (
                     "client_count",
+                    "active_trader_count",
+                    "total_aum_inr",
                     "forward_inactivity_label_count",
                     "forward_inactivity_label_rate",
                     "mean_calibrated_churn_probability",
@@ -194,19 +198,69 @@ def create_app(
     )
     def cohort_retention(
         limit: int = Query(default=120, ge=1, le=120),
+        acquisition_channel: str | None = Query(default=None, max_length=80),
+        persona: str | None = Query(default=None, max_length=100),
         snapshot: DataSnapshot = Depends(get_snapshot),
     ) -> CohortRetentionResponse:
         """Return signup-month aggregates for the defined forward label window."""
 
+        # Apply UI filters to cached score rows, then aggregate with the same API rule.
+        filtered_scores = pd.DataFrame([
+            row["score"] for row in snapshot.clients.values()
+            if (acquisition_channel is None or row["score"].get("acquisition_channel") == acquisition_channel)
+            and (persona is None or row["score"].get("persona_name") == persona)
+        ])
+        filtered_cohorts = summarize_cohorts(filtered_scores) if not filtered_scores.empty else ()
         return CohortRetentionResponse(
             cohort_basis="Signup month from client_scores.signup_date",
             observation_cutoff=OBSERVATION_CUTOFF,
             label_window="2026-11-01 through 2026-11-30 (inclusive)",
-            cohorts=list(snapshot.cohort_rows[:limit]),
+            cohorts=list(filtered_cohorts[:limit]),
             interpretation_note=COHORT_INTERPRETATION,
         )
 
-    # Step 8: Build one client response from score, cached SHAP, and saved NBA maps.
+    # Step 8: Serve filtered persona/channel summaries for dashboard charting.
+    @app.get(
+        "/segments/distribution",
+        response_model=SegmentDistributionResponse,
+        tags=["Portfolio analytics"],
+    )
+    def segment_distribution(
+        grouping: str = Query(default="persona", pattern="^(persona|acquisition_channel)$"),
+        acquisition_channel: str | None = Query(default=None, max_length=80),
+        persona: str | None = Query(default=None, max_length=100),
+        snapshot: DataSnapshot = Depends(get_snapshot),
+    ) -> SegmentDistributionResponse:
+        """Aggregate persona or channel distributions after the selected filters."""
+
+        score_rows = [row["score"] for row in snapshot.clients.values()]
+        frame = pd.DataFrame(score_rows)
+        channels = sorted(frame["acquisition_channel"].dropna().astype(str).unique().tolist())
+        personas = sorted(frame["persona_name"].dropna().astype(str).unique().tolist())
+        if acquisition_channel is not None:
+            frame = frame.loc[frame["acquisition_channel"].eq(acquisition_channel)]
+        if persona is not None:
+            frame = frame.loc[frame["persona_name"].eq(persona)]
+        category_column = "persona_name" if grouping == "persona" else "acquisition_channel"
+        rows = []
+        if not frame.empty:
+            for name, group in frame.groupby(category_column, dropna=False, sort=True):
+                label_rate = float(pd.to_numeric(group["is_churned_30d"], errors="coerce").fillna(0).mean())
+                rows.append(SegmentDistributionItem(
+                    segment_name=str(name),
+                    client_count=len(group),
+                    forward_inactivity_label_rate=label_rate,
+                    mean_calibrated_churn_probability=float(group["calibrated_churn_probability"].mean()),
+                    total_brokerage_at_risk_inr=float(group["brokerage_at_risk_inr"].sum()),
+                ))
+        return SegmentDistributionResponse(
+            grouping=grouping,
+            acquisition_channels=channels,
+            personas=personas,
+            segments=rows,
+        )
+
+    # Step 9: Build one client response from score, cached SHAP, and saved NBA maps.
     @app.get(
         "/clients/{client_id}/risk",
         response_model=ClientRiskResponse,
@@ -345,7 +399,7 @@ def create_app(
             interpretation_note=RISK_INTERPRETATION,
         )
 
-    # Step 9: Re-run scenario arithmetic against cached proposals without writing data.
+    # Step 10: Re-run scenario arithmetic against cached proposals without writing data.
     @app.post(
         "/simulate/nba",
         response_model=NBASimulationResponse,
@@ -488,7 +542,7 @@ def create_app(
             interpretation_note=SIMULATION_INTERPRETATION,
         )
 
-    # Step 10: Convert uncaught repository errors into a small, predictable JSON body.
+    # Step 11: Convert uncaught repository errors into a small, predictable JSON body.
     @app.exception_handler(RepositoryUnavailable)
     async def repository_error_handler(
         _request: Request, error: RepositoryUnavailable
@@ -506,6 +560,6 @@ def create_app(
     return app
 
 
-# Step 11: Export the importable ASGI application used by Uvicorn and TestClient.
+# Step 12: Export the importable ASGI application used by Uvicorn and TestClient.
 app = create_app()
 

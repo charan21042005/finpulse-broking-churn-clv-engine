@@ -22,10 +22,14 @@ from src.config import WAREHOUSE_PATH
 SCORE_COLUMNS = [
     "client_id",
     "signup_date",
+    "acquisition_channel",
+    "current_month_trade_count",
+    "portfolio_current_value_inr",
     "is_churned_30d",
     "score_cohort_role",
     "persona_name",
     "persona_probability",
+    "kyc_segment",
     "calibrated_churn_probability",
     "brokerage_clv_12m_inr",
     "brokerage_at_risk_inr",
@@ -147,7 +151,7 @@ def _read_optional_shap_cache(
     return pd.DataFrame(columns=SHAP_COLUMNS), "unavailable"
 
 
-def _cohort_summaries(scores: pd.DataFrame) -> tuple[dict[str, Any], ...]:
+def summarize_cohorts(scores: pd.DataFrame) -> tuple[dict[str, Any], ...]:
     """Aggregate forward-label outcomes by client signup month."""
 
     usable = scores.dropna(subset=["signup_date"]).copy()
@@ -225,6 +229,10 @@ def load_snapshot(
             # Add absent optional values in memory, leaving the source table untouched.
             for optional_name, default_value in {
                 "signup_date": None,
+                "acquisition_channel": "Unknown",
+                "current_month_trade_count": 0,
+                "portfolio_current_value_inr": 0.0,
+                "kyc_segment": "Unknown",
                 "is_churned_30d": 0,
                 "score_cohort_role": None,
                 "persona_name": None,
@@ -261,6 +269,10 @@ def load_snapshot(
     # Fill absent optional columns so summaries and responses use one code path.
     for optional_name, default_value in {
         "is_churned_30d": 0,
+        "acquisition_channel": "Unknown",
+        "current_month_trade_count": 0,
+        "portfolio_current_value_inr": 0.0,
+        "kyc_segment": "Unknown",
         "signup_date": None,
         "score_cohort_role": None,
         "persona_name": None,
@@ -294,7 +306,7 @@ def load_snapshot(
         }
 
     # Materialize cohort summaries once because their source table is also immutable.
-    cohort_rows = _cohort_summaries(score_frame)
+    cohort_rows = summarize_cohorts(score_frame)
     labels = pd.to_numeric(score_frame["is_churned_30d"], errors="coerce").fillna(0)
     client_count = int(len(score_frame))
     label_count = int(labels.sum())
@@ -341,6 +353,14 @@ def load_snapshot(
     # Keep only the summary metrics needed by the executive endpoint.
     executive_metrics = {
         "client_count": client_count,
+        "active_trader_count": int(
+            pd.to_numeric(score_frame["current_month_trade_count"], errors="coerce")
+            .fillna(0).gt(0).sum()
+        ),
+        "total_aum_inr": float(
+            pd.to_numeric(score_frame["portfolio_current_value_inr"], errors="coerce")
+            .fillna(0).sum()
+        ),
         "forward_inactivity_label_count": label_count,
         "forward_inactivity_label_rate": label_count / client_count if client_count else 0.0,
         "mean_calibrated_churn_probability": float(

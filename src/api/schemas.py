@@ -41,6 +41,8 @@ class ExecutiveMetricsResponse(APIModel):
 
     dataset_kind: Literal["synthetic"] = "synthetic"
     client_count: int = Field(ge=0)
+    active_trader_count: int = Field(ge=0)
+    total_aum_inr: FiniteFloat = Field(ge=0)
     forward_inactivity_label_count: int = Field(ge=0)
     forward_inactivity_label_rate: FiniteFloat = Field(ge=0, le=1)
     mean_calibrated_churn_probability: FiniteFloat = Field(ge=0, le=1)
@@ -177,3 +179,23 @@ class ErrorResponse(APIModel):
     detail: str
     code: str
 
+
+
+# Step 7: Define segment summaries for the interactive executive filters.
+class SegmentDistributionItem(APIModel):
+    """Aggregate one business segment without returning client-level records."""
+
+    segment_name: str
+    client_count: int = Field(ge=0)
+    forward_inactivity_label_rate: FiniteFloat = Field(ge=0, le=1)
+    mean_calibrated_churn_probability: FiniteFloat = Field(ge=0, le=1)
+    total_brokerage_at_risk_inr: FiniteFloat = Field(ge=0)
+
+
+class SegmentDistributionResponse(APIModel):
+    """Return filtered segment rows and the available filter choices."""
+
+    grouping: Literal["persona", "acquisition_channel"]
+    acquisition_channels: list[str] = Field(default_factory=list)
+    personas: list[str] = Field(default_factory=list)
+    segments: list[SegmentDistributionItem] = Field(default_factory=list)
