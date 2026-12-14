@@ -1,19 +1,26 @@
+ # Step 1: Define the two processes that make up the local FinPulse demo.
 services:
   api:
+    # Build both services from one pinned project runtime image definition.
     build:
       context: .
       dockerfile: Dockerfile
+    # Seed only a missing demo database, then start the real FastAPI application.
     command:
       - sh
       - -c
       - python -m src.demo_data --if-missing && python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    # Point the service at a named-volume path instead of a machine-specific path.
     environment:
       FINPULSE_WAREHOUSE_PATH: /var/lib/finpulse/finpulse_broking.duckdb
       PYTHONUNBUFFERED: "1"
+    # Keep the warehouse persistent across `docker compose down` unless volumes are removed.
     volumes:
       - finpulse_warehouse:/var/lib/finpulse
+    # Bind to loopback so the API is available only from this host by default.
     ports:
       - "127.0.0.1:8000:8000"
+    # Report readiness only after the API can answer an HTTP health request.
     healthcheck:
       test:
         - CMD
@@ -27,9 +34,11 @@ services:
     restart: unless-stopped
 
   ui:
+    # Run Streamlit as its own process so UI restarts do not restart the API.
     build:
       context: .
       dockerfile: Dockerfile
+    # Bind Streamlit to all container interfaces so Compose networking can reach it.
     command:
       - python
       - -m
@@ -39,14 +48,18 @@ services:
       - --server.address=0.0.0.0
       - --server.port=8501
       - --browser.gatherUsageStats=false
+    # Compose service DNS resolves `api` to the API container on the project network.
     environment:
       FINPULSE_API_URL: http://api:8000
       PYTHONUNBUFFERED: "1"
+    # Expose the dashboard to this machine without binding it to every network interface.
     ports:
       - "127.0.0.1:8501:8501"
+    # Start the dashboard after API readiness, not merely after container creation.
     depends_on:
       api:
         condition: service_healthy
+    # Give Compose and CI a clear signal that the Streamlit process is ready.
     healthcheck:
       test:
         - CMD
@@ -60,4 +73,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  # Store local demo rows outside the replaceable API container filesystem.
   finpulse_warehouse:

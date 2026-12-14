@@ -1,3 +1,4 @@
+# Step 1: Run reproducible checks for changes proposed to or pushed on main.
 name: Day 12 quality and container smoke
 
 on:
@@ -7,10 +8,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Limit the workflow token to source checkout; the jobs do not publish artifacts.
 permissions:
   contents: read
 
 jobs:
+  # The first job catches Python, SQL, API, UI, and report-contract regressions.
   tests:
     name: Python quality suite
     runs-on: ubuntu-latest
@@ -25,12 +28,14 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
+      # Install the whole development environment so all existing checks can run.
       - name: Install project and test dependencies
         run: python -m pip install -r requirements.txt
 
       - name: Run the complete test suite
         run: python -m pytest -v
 
+  # Build the actual container images only after the Python contracts pass.
   compose-smoke:
     name: Compose build and service smoke
     runs-on: ubuntu-latest
@@ -39,12 +44,14 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v6
 
+      # Parse the same Compose file used by developers before starting services.
       - name: Validate Compose configuration
         run: docker compose -f compose.yaml config --quiet
 
       - name: Build and launch the API and UI
         run: docker compose -f compose.yaml up --build --detach
 
+      # Wait for HTTP health rather than assuming process startup equals readiness.
       - name: Wait for both service health checks
         run: |
           for attempt in $(seq 1 36); do
@@ -58,10 +65,12 @@ jobs:
           test "$api_state" = "healthy"
           test "$ui_state" = "healthy"
 
+      # Confirm the demo seed is queryable through the API from inside its container.
       - name: Smoke-test the bootstrapped API contract
         run: |
           docker compose -f compose.yaml exec --no-TTY api python -c "import urllib.request,json; p=json.load(urllib.request.urlopen('http://127.0.0.1:8000/clients/search?query=FPDEMO&limit=5')); assert p['total_matches']==16 and len(p['clients'])==5; print('Demo clients:',p['total_matches'])"
 
+      # Always release the runner's named volume, including on earlier failures.
       - name: Stop the Compose stack
         if: always()
         run: docker compose -f compose.yaml down --volumes --remove-orphans

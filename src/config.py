@@ -5,8 +5,8 @@ code from quietly inventing different file locations or date boundaries.
 """
 
 # `Path` joins filesystem paths safely across Windows, macOS, and Linux.
-from pathlib import Path
 import os
+from pathlib import Path
 
 # This file is in `src/`, so its parent directory is the repository root.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

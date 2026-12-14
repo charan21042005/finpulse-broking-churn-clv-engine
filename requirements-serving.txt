@@ -1,14 +1,18 @@
 # Runtime dependencies for the API and Streamlit containers; notebooks use requirements.txt.
+# Step 1: Install database and dataframe layers consumed by the query repository.
 duckdb>=1.1
 pandas>=2.2
 numpy>=1.26
 plotly>=5.24
+# Step 2: Keep dependencies imported by the NBA policy's lazy model path available.
 scikit-learn>=1.5
 imbalanced-learn>=0.12
 lightgbm>=4.5
 xgboost>=2.1
+# Step 3: Install the validated HTTP contracts and ASGI server for the API.
 fastapi>=0.115
 pydantic>=2.9
 uvicorn[standard]>=0.32
+# Step 4: Install the browser-facing dashboard and its API client.
 streamlit>=1.40
 requests>=2.32

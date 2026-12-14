@@ -1,18 +1,22 @@
+# Step 1: Keep Git metadata and local Python environments out of the image context.
 .git
 .github
 .venv
 venv
+# Step 2: Skip generated runtime state, notebook caches, and developer UI settings.
 __pycache__
 *.py[cod]
 .ipynb_checkpoints
 .pytest_cache
 .streamlit
+# Step 3: Keep local datasets and analysis materials out of the serving image.
 data/raw
 data/warehouse
 notebooks
 docs
 tests
 *.ipynb
+# Step 4: Keep large local training outputs and exported datasets out of the build.
 *.duckdb
 *.duckdb.wal
 *.joblib
