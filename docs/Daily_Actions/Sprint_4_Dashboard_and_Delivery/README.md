@@ -24,7 +24,7 @@ Deliver two coherent stakeholder workflows, validate the application contracts, 
 
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
-| **10** | Executive retention view | Six live KPI values, server-side filters, cohort heatmap, persona/channel charts; 8 notebook visuals |
+| **10** | Executive retention view | Six live KPI values, server-side filters, cohort heatmap, persona/channel charts; 12 notebook visuals |
 | **11** | RM client risk inspector | Client search, churn/CLV details, SHAP waterfall, and offer simulation |
 | **12** | Quality checks and reproducible delivery | SQL/API/model checks, project run instructions, and interview walkthrough |
 

@@ -64,7 +64,7 @@
 | [`src/api/repository.py`](../../../src/api/repository.py) | Reads only selected prepared fields and calculates portfolio aggregates once. |
 | [`src/api/main.py`](../../../src/api/main.py) | Exposes typed segment grouping and filtered cohort query parameters. |
 | [`tests/test_api.py`](../../../tests/test_api.py) | Verifies AUM, activity, grouping, filters, and empty filter behavior. |
-| [`notebooks/09_executive_retention_dashboard.ipynb`](../../../notebooks/09_executive_retention_dashboard.ipynb) | API-first walkthrough with eight interactive Plotly figures and explanations. |
+| [`notebooks/09_executive_retention_dashboard.ipynb`](../../../notebooks/09_executive_retention_dashboard.ipynb) | API-first walkthrough with twelve interactive Plotly figures, numbered code, and chart-by-chart interpretation notes. |
 | [`docs/Daily_Actions/Sprint_4_Dashboard_and_Delivery/README.md`](./README.md) | Sprint status and Day 10 index. |
 
 ---
@@ -211,7 +211,7 @@ At the client level, Day 5 defines:
 brokerage_at_risk_i = calibrated_churn_probability_i ? discounted_brokerage_CLV_12M_i
 ~~~
 
-The portfolio executive measure sums this estimate over clients. It answers ?how much modeled brokerage value is weighted by predicted inactivity probability?? It does not represent recognized accounting loss or a guaranteed preventable amount. Calibration quality, future brokerage assumptions, and synthetic data design all affect it.
+The portfolio executive measure sums this estimate over clients. It answers the question: how much modeled brokerage value is weighted by predicted inactivity probability? It does not represent recognized accounting loss or a guaranteed preventable amount. Calibration quality, future brokerage assumptions, and synthetic data design all affect it.
 
 ### 5.6 Persona and acquisition-channel summaries
 
@@ -223,6 +223,49 @@ For each segment, the API returns:
 - `total_brokerage_at_risk_inr`: sum of client scenario estimates.
 
 The persona name is the maximum-probability GMM component for display. GMM itself gives soft memberships across groups. This view does not show every component membership for all clients, and it does not claim personas are permanent or causal.
+
+### 5.7 A rate is an estimate with a denominator
+
+A group label rate is a sample proportion. If `n` clients are in a cohort and `x` have the forward label, the observed proportion is `p_hat = x / n`. For example, 16 labels among 100 clients gives an observed proportion of `16 / 100 = 0.16`, or 16 percent.
+
+If the rows were independent samples from a stable population, a rough standard error for a proportion would be:
+
+~~~text
+SE(p_hat) = sqrt(p_hat * (1 - p_hat) / n)
+~~~
+
+The expression gets smaller as `n` grows. This gives intuition for why we pair rates with cohort sizes: a fraction from 20 clients is usually more variable than the same fraction from 2,000 clients. We do not plot confidence intervals here because the synthetic data-generation process, client dependence, temporal selection, and label design need a careful inferential treatment first. Do not treat the formula alone as proof that observations meet those assumptions.
+
+### 5.8 Predicted probability and observed label are different quantities
+
+A calibrated churn probability is a model output: it estimates the frequency of the defined inactivity label for comparable cases. `is_churned_30d` is a saved binary outcome for an individual row. One is continuous and uncertain; the other is a recorded 0/1 label. They should not be used interchangeably.
+
+The portfolio average probability and the portfolio observed label rate can be compared as broad diagnostics, but they need the same population and outcome window. Equality in one generated snapshot is not proof of calibration. Day 5 calibration plots and held-out scores provide more appropriate model-level diagnostics.
+
+### 5.9 Choose a visual mark for the question
+
+- A **bar chart** compares quantities on a shared scale. It is useful for persona sizes or channel risk totals.
+- A **heatmap** uses color to compare values in a grid. The cohort chart has one outcome column, so it is intentionally a strip rather than a full time-since-signup triangle.
+- A **treemap** uses tile area to show part-to-whole volume. It helps show channel mix, but humans compare lengths more precisely than irregular areas.
+- A **bubble chart** uses position for two values and area for a third. Here cohort x-position is client count, y-position is label rate, and size also reinforces support.
+- A **stacked bar** preserves a total while separating its parts. The label/no-label cohort chart makes the numerator and denominator composition visible.
+- A **categorical heatmap** compares channel-persona intersections. Blank means no support, not a 0% rate.
+
+Color is an additional encoding, not a substitute for labels. Hover text gives exact values, while titles and axis labels state the units. A red or green mark is not a judgment about an individual client.
+
+### 5.10 Why the filter can change the apparent rate
+
+The overall label rate is a weighted average of subgroup rates:
+
+~~~text
+overall rate = sum_g(n_g * p_g) / sum_g(n_g)
+~~~
+
+where `n_g` is the number of clients in segment `g` and `p_g` is that segment's rate. Filtering to one acquisition channel or persona changes both the subgroup mix and the denominator. Rates can therefore change even when no individual client's label changes. This is a composition effect, not a causal effect of a channel or persona.
+
+### 5.11 Missing groups are not zero-valued groups
+
+When no client matches a combination, the API returns no aggregate row. A 0% label rate would claim that clients existed and none had the label. An empty result says no evidence rows were available for the combination. Keeping those states separate prevents false visual certainty.
 
 ---
 
@@ -251,6 +294,49 @@ The page needs group totals, not client-level records. Aggregate responses reduc
 - The API returns a validation error for unsupported grouping values or invalid parameter lengths.
 - The page never substitutes hard-coded portfolio metrics when the service is unavailable.
 
+### 6.6 `src/api/repository.py`: prepare the data once
+
+The repository reads selected columns from `client_scores`. A column allow-list is used to keep API responses narrow and predictable. The required Day 9 model fields still determine whether the service can build risk responses; Day 10 dashboard fields have safe fallback values for small older fixtures.
+
+After reading the scores, the code performs these operations:
+
+1. **Normalize optional columns.** A fixture that predates Day 10 receives an in-memory default for channel, current-month trade count, or portfolio value. DuckDB is not modified.
+2. **Build a client map.** Each row becomes a plain Python dictionary keyed by `client_id`. The API's warm individual lookup avoids repeatedly searching the DataFrame.
+3. **Calculate cohort rows.** `summarize_cohorts` drops records with no signup date, derives `YYYY-MM` from the signup date, groups rows by that value, sums the binary label, and divides by each group's count.
+4. **Calculate active trader count.** Numeric coercion protects against nulls; `fillna(0)` treats a missing prepared trade count as no recorded trade; `.gt(0).sum()` counts rows with one or more current-month trades.
+5. **Calculate portfolio value.** Numeric coercion and `fillna(0)` precede summation of `portfolio_current_value_inr`.
+6. **Keep the response compact.** Aggregates are stored inside the cached `DataSnapshot`; each route returns only the model it needs.
+
+The `.gt(0).sum()` expression works because Python/pandas treats `True` as 1 and `False` as 0 when summing a Boolean mask. This is a count of qualifying rows, not a sum of trade quantities.
+
+### 6.7 `src/api/main.py`: accept filters and return contracts
+
+FastAPI turns the function signature into a request contract. `Query(default=..., ge=..., le=...)` bounds the cohort limit. The `acquisition_channel` and `persona` parameters are optional strings. Unsupported segment grouping values fail validation before the handler runs.
+
+For a filtered cohort request, the handler selects score records satisfying **both** chosen conditions. In set notation, a row is retained when:
+
+~~~text
+(channel is not selected OR row.channel equals selected_channel)
+AND
+(persona is not selected OR row.persona equals selected_persona)
+~~~
+
+It passes those rows to the same cohort summary function used for unfiltered groups. The segment route applies the same intersection, then groups by either persona or acquisition channel. That keeps aggregation behavior in the API while allowing Streamlit to choose the presentation.
+
+Pydantic response classes validate that counts are non-negative, rates lie from 0 to 1, and money values are finite. The `SegmentDistributionResponse` also returns the filter vocabularies, so Streamlit options come from the service data instead of a copied list.
+
+### 6.8 `tests/test_api.py`: prove the contract with a small fixture
+
+The tests create a temporary DuckDB with three client scores and related explanation/recommendation rows. Day 10 adds current-month trade count, portfolio current value, and acquisition channel to this fixture. The contract check verifies:
+
+- one out of three fixture clients is active this month;
+- the three synthetic portfolio values sum to the expected total;
+- persona segment counts reconcile to the three scored clients;
+- filtering to a known channel preserves the matching cohort denominator;
+- an impossible channel returns an empty list rather than raising an error.
+
+A tiny fixture is useful because the expected numbers are hand-checkable. The real 15,000-client database is used by the other integration path for the warmed latency gate; a fixture alone cannot demonstrate behavior at the full local snapshot size.
+
 ---
 
 ## 7. The Streamlit application walkthrough
@@ -275,7 +361,7 @@ The page requests `/segments/distribution` and `/metrics/executive`. The segment
 
 #### Step 4: Filters
 
-The sidebar selectboxes contain ?All? plus values returned from the API. Selected values are converted to query parameters. ?All? is omitted instead of sent as a special server value.
+The sidebar selectboxes contain `All` plus values returned from the API. Selected values are converted to query parameters. `All` is omitted instead of sent as a special server value.
 
 #### Step 5: Filtered requests
 
@@ -315,8 +401,12 @@ An expander exposes counts, label totals, label rates, and the one-window retent
 | Persona bar chart | Bar length is client count; color is mean calibrated score | How is the scored population divided across display personas? | Persona is a probabilistic clustering summary. |
 | Acquisition treemap | Tile area is clients; color is forward-label rate | Which channels make up the scored population? | Size is volume, not channel quality or causal lift. |
 | Cohort table | Counts and fractions | What denominator supports each heatmap cell? | Cohort differences are descriptive. |
+| Channel risk ranking | Sum of brokerage-at-risk scenario by channel; color is label rate | Which channel has more aggregate modeled exposure? | Total depends on population size as well as client-level values. |
+| Cohort outcome stack | Label counts and zero-label counts sum to cohort size | What numerator and complement produce the plotted rate? | Zero label does not prove verified activity. |
+| Policy status bars | Number of saved clients in each final Day 8 status | How were saved proposals classified? | A funded scenario is not actual outreach or uplift. |
+| Channel-persona heatmap | Cell color is label rate; text gives support count | How do two filters intersect in this snapshot? | Small intersections are unstable; empty means no rows, not zero rate. |
 
-The notebook has eight Plotly figures. It adds the following teaching visuals alongside the three UI charts:
+The notebook now has twelve Plotly figures. It adds teaching visuals alongside the three UI charts:
 
 1. UI/API/warehouse request-path diagram.
 2. Unit-normalized portfolio KPI comparison, with raw values labeled.
@@ -326,6 +416,10 @@ The notebook has eight Plotly figures. It adds the following teaching visuals al
 6. Persona population and mean-score bars.
 7. Acquisition-channel treemap.
 8. A server-filtered persona chart proving that the chosen channel changes the population.
+9. Channel brokerage-at-risk ranking, with population and label-rate context.
+10. Stacked forward-label counts by signup cohort.
+11. Saved policy status counts.
+12. Channel-by-persona label-rate heatmap with the count for every intersection.
 
 Every notebook chart is followed by an explanation that describes axes or marks and what conclusion is outside its scope.
 
@@ -414,7 +508,7 @@ The notebook uses the FastAPI `TestClient`, so it does not require a separate Uv
 
 The local warehouse returned **15,000 scored clients**, **5,254 current-month active traders**, **INR 2,333,812,327.34 portfolio-value/AUM proxy**, **16.25% forward inactivity-label rate**, and **INR 115,417.51 aggregate brokerage-at-risk scenario** on the checked run. The cohort endpoint returned 49 signup-month groups. These numbers describe the current generated snapshot and may change if upstream synthetic data is regenerated.
 
-| Check | Expected result |
+| Check | Verified result |
 | :--- | :--- |
 | API metrics contract | Includes active trader count and total synthetic portfolio-value proxy. |
 | Segment route | Returns grouped persona/channel aggregates and available filter choices. |
@@ -422,10 +516,10 @@ The local warehouse returned **15,000 scored clients**, **5,254 current-month ac
 | Empty selection | Returns an empty cohort list with HTTP 200. |
 | API suite | 7 API checks pass, including the Day 10 metrics, segment and filter contract assertions. |
 | Streamlit AppTest | 1 UI smoke test renders six metric cards, two selectboxes, and three Plotly charts; a selected channel is sent as an API query. |
-| Notebook | Executes without cell errors; 12 numbered code cells render eight Plotly figures. |
+| Notebook | Executes without cell errors; 16 numbered code cells render 12 Plotly figures with nearby interpretations. |
 | Hard-coded portfolio values | None are used as data in the UI; labels and thresholds are definitions, not data. |
 
-Record the actual verification run in the final repository notes after execution. The API can be correct while the browser cannot reach it, so service and UI startup must both be checked.
+The API can be correct while the browser cannot reach it, so a local launch still requires both service and UI processes to be running.
 
 ---
 
@@ -436,7 +530,7 @@ Record the actual verification run in the final repository notes after execution
 | Dashboard says API cannot be reached | Uvicorn is stopped or URL is wrong. | Start the API and inspect `FINPULSE_API_URL`. |
 | 503 response | Required warehouse data is unavailable. | Check Day 6?8 tables and the API console. |
 | KPI field missing | API/UI versions do not share the same contract. | Restart the API from the current source and inspect `/openapi.json`. |
-| Dropdown has only ?All? | Filter vocabularies are missing from the scores. | Check the saved `acquisition_channel` and `persona_name` fields. |
+| Dropdown has only `All` | Filter vocabularies are missing from the scores. | Check the saved `acquisition_channel` and `persona_name` fields. |
 | Cohort chart is empty | The selected channel/persona combination has no clients. | Reset one filter; the empty state is expected behavior. |
 | Filter changes nothing | Wrong query key or API is still serving old code. | Inspect the browser request and restart Uvicorn. |
 | Plotly module error | Project environment is not the active interpreter. | Run Streamlit with `.venv\Scripts\python.exe`. |

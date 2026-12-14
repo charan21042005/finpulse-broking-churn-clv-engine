@@ -266,7 +266,7 @@ def load_snapshot(
     except (duckdb.Error, OSError) as error:
         raise RepositoryUnavailable(f"Could not read analytics data: {error}") from error
 
-    # Fill absent optional columns so summaries and responses use one code path.
+    # Step 5: Fill optional feature columns so older fixtures keep a stable contract.
     for optional_name, default_value in {
         "is_churned_30d": 0,
         "acquisition_channel": "Unknown",
@@ -285,7 +285,7 @@ def load_snapshot(
         if optional_name not in score_frame:
             score_frame[optional_name] = default_value
 
-    # Build small index maps so a single client request does not scan 15,000 rows.
+    # Step 6: Build client, SHAP, and NBA maps for constant-time warm lookups.
     shap_by_client = {
         str(record["client_id"]): record
         for record in _records(shap_frame)
@@ -305,7 +305,7 @@ def load_snapshot(
             "nba": nba_by_client.get(client_id),
         }
 
-    # Materialize cohort summaries once because their source table is also immutable.
+    # Step 7: Materialize cohort and policy aggregates from this consistent snapshot.
     cohort_rows = summarize_cohorts(score_frame)
     labels = pd.to_numeric(score_frame["is_churned_30d"], errors="coerce").fillna(0)
     client_count = int(len(score_frame))
@@ -337,7 +337,7 @@ def load_snapshot(
         if "expected_net_value_inr" in funded_rows:
             funded_net_value = float(funded_rows["expected_net_value_inr"].sum())
 
-    # Read the policy version from its aggregate report without loading model binaries.
+    # Step 8: Read the policy version without loading model binaries.
     policy_version = "unavailable"
     report_file = project_root / "models" / "artifacts" / "day08_nba_report.json"
     if report_file.exists():
@@ -350,7 +350,7 @@ def load_snapshot(
         except (OSError, json.JSONDecodeError):
             policy_version = "unavailable"
 
-    # Keep only the summary metrics needed by the executive endpoint.
+    # Step 9: Calculate executive measures once, including the Day 10 additions.
     executive_metrics = {
         "client_count": client_count,
         "active_trader_count": int(
@@ -385,6 +385,7 @@ def load_snapshot(
         "recommendation_status_counts": recommendation_status_counts,
     }
 
+    # Step 10: Return the immutable snapshot shared by all read-only API routes.
     return DataSnapshot(
         clients=clients,
         cohort_rows=cohort_rows,
