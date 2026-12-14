@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Runner-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest" />
   <img src="https://img.shields.io/badge/Focus-SQL_%2B_ML_%2B_API-7C3AED?style=for-the-badge" alt="SQL ML API" />
   <img src="https://img.shields.io/badge/Day_9_API-7_passed-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 9 API checks passed" />
-  <img src="https://img.shields.io/badge/Day_10_11_UI-2_smoke_checks-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 10 and 11 UI smoke checks" />
+  <img src="https://img.shields.io/badge/Day_12-Suite_15_Passing-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 12 suite passed" />
 </p>
 
 ---
@@ -17,7 +17,7 @@
 
 ## Purpose
 
-This folder holds automated checks for data contracts and service behavior. The API checks verify behavior with a tiny temporary DuckDB fixture, then check the real local warehouse for the latency gate. Day 10 and Day 11 Streamlit AppTests use API-shaped fixtures to verify visible components and UI-to-API state propagation.
+This folder holds database, leakage, model-report, API, UI, and Compose-fixture checks. Tests use temporary DuckDB files where possible and skip the optional full-warehouse latency check when the generated local warehouse is absent.
 
 ## API and Day 10 UI coverage
 
@@ -34,16 +34,21 @@ This folder holds automated checks for data contracts and service behavior. The 
 | Day 11 client search | Bounded client search returns matches and clean empty results |
 | Day 11 scenario | Selected-client status and scenario controls are returned by the budget simulation route |
 | Day 11 UI | Metrics and charts render, and selected-client controls reach the API |
+| Database integrity | Primary/foreign keys and domain checks reject invalid fixture rows |
+| Leakage guards | Versioned SQL explicitly bounds trade, support, and holding events at T0 |
+| Model metric and gates | Average precision is checked on a known example; recorded target booleans match measured AP/lift |
+| Compose bootstrap fixture | A fresh demo DB serves client search/risk and preserves its rows on restart |
+| Continuous integration | GitHub Actions runs pytest and a Compose build/service health smoke check |
 
 ## Run the API checks
 
 From the repository root:
 
 ```powershell
-python -m pytest tests/test_api.py tests/test_ui.py tests/test_day11_ui.py -q
+python -m pytest -v
 ```
 
-For the full suite, run `python -m pytest -q`. A local Day 10 run of the API and UI files passed 8 tests. The latency test deliberately exercises the local warehouse; tests that only use the temporary fixture do not depend on the full generated dataset.
+The Day 12 local suite passed 15 tests. The warmed-latency test deliberately exercises the local warehouse and is skipped when that generated dataset is missing; all other tests use self-contained fixtures or versioned quality reports.
 
 Keep performance numbers associated with the stated environment. TestClient runs in-process and does not include production networking, TLS, load balancing, or concurrent-user effects.
 
