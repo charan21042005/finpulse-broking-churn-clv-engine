@@ -133,7 +133,11 @@ def _read_optional_shap_cache(
             name in selected for name in SHAP_DRIVER_COLUMNS
         ):
             # Quote generated one-hot feature names; categories may contain hyphens.
-            selected_sql = ", ".join(f'"{name.replace(chr(34), chr(34) * 2)}"' for name in selected)
+            quoted_columns = [
+                '"' + name.replace('"', '""') + '"'
+                for name in selected
+            ]
+            selected_sql = ", ".join(quoted_columns)
             query = f'SELECT {selected_sql} FROM "client_shap_explanations"'
             return connection.execute(query).fetchdf(), "duckdb_table"
 
@@ -143,7 +147,13 @@ def _read_optional_shap_cache(
         try:
             available_csv_columns = set(pd.read_csv(csv_path, nrows=0).columns)
             selected = [name for name in SHAP_COLUMNS if name in available_csv_columns]
-            selected.extend(sorted(name for name in available_csv_columns if name.startswith("shap__")))
+            selected.extend(
+                sorted(
+                    name
+                    for name in available_csv_columns
+                    if name.startswith("shap__")
+                )
+            )
             if "client_id" in selected and any(
                 name in selected for name in SHAP_DRIVER_COLUMNS
             ):
