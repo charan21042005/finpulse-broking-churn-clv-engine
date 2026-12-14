@@ -30,6 +30,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`06_shap_explainability_and_nba.ipynb`](./06_shap_explainability_and_nba.ipynb) | TreeSHAP theory, 15,000 client explanations, held-out diagnostics, 12 visualizations, and local waterfall | **Day 7 complete** |
 | [`07_nba_policy_and_roi.ipynb`](./07_nba_policy_and_roi.ipynb) | Deterministic rules, expected-value scenarios, SHAP/persona routing, budget guardrails, and 15 visualizations | **Day 8 complete; uplift is assumption-based** |
 | [`08_fastapi_api_contracts.ipynb`](./08_fastapi_api_contracts.ipynb) | Typed REST contracts, live TestClient responses, cohort/client-risk analysis, scenario simulation, and 15 visualizations | **Day 9 complete; warm p95 8.57 ms** |
+| [`09_executive_retention_dashboard.ipynb`](./09_executive_retention_dashboard.ipynb) | API-first Streamlit dashboard data walkthrough, signup cohort heatmap, persona/channel summaries, server-filter checks, and 8 Plotly visuals | **Day 10 complete** |
 
 ## ✍️ Notebook Conventions
 
@@ -74,3 +75,7 @@ The deterministic policy produced 15,000 client decisions and persisted them to 
 ## Day 9 result
 
 The executed API notebook inspects all five routes and renders 15 charts: a request lifecycle diagram, portfolio counts, cohort sizes and forward-label rates, one-client risk and value, local SHAP contributions, action statuses, scenario budget sensitivity, warmed latency, held-out score distributions, client CLV versus risk, cohort support, persona profiles, and budget/uplift sensitivity. It contains 21 numbered-comment code cells and 15 chart outputs. On the saved 15,000-client warehouse, 100 warmed `/clients/{client_id}/risk` TestClient requests measured p50 7.51 ms, p95 8.57 ms, p99 9.19 ms, and maximum 10.18 ms. Initial snapshot loading took 1162 ms and is reported separately. These timings do not include a production network.
+
+## Day 10 result
+
+The executive portal renders six API-backed KPI values, two server-backed filters, a one-window cohort heatmap, persona bars, and an acquisition treemap. The executed Day 10 notebook contains 12 numbered code cells and eight interactive Plotly figures. Its API-first checks compare filtered and unfiltered cohort denominators and verify that impossible filters return an empty list cleanly. A Streamlit AppTest smoke check confirms six metrics, two selectboxes, and three charts render and that a changed channel reaches the API query parameters.

@@ -7,7 +7,8 @@
 <p>
   <img src="https://img.shields.io/badge/Runner-Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest" />
   <img src="https://img.shields.io/badge/Focus-SQL_%2B_ML_%2B_API-7C3AED?style=for-the-badge" alt="SQL ML API" />
-  <img src="https://img.shields.io/badge/Day_9_API-7_passed-16A34A?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Day 9 API checks passed" />
+  <img src="https://img.shields.io/badge/Day_9_API-7_passed-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 9 API checks passed" />
+  <img src="https://img.shields.io/badge/Day_10_UI-1_smoke_check-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 10 UI smoke check" />
 </p>
 
 ---
@@ -16,9 +17,9 @@
 
 ## Purpose
 
-This folder holds automated checks for data contracts and service behavior. The Day 9 TestClient suite verifies the API independently with a tiny temporary DuckDB fixture, then checks the real local warehouse for the latency gate.
+This folder holds automated checks for data contracts and service behavior. The API checks verify behavior with a tiny temporary DuckDB fixture, then check the real local warehouse for the latency gate. The Day 10 Streamlit AppTest uses API-shaped fixtures to verify visible components and server-side query propagation.
 
-## Day 9 coverage
+## API and Day 10 UI coverage
 
 | Area | What is verified |
 | :--- | :--- |
@@ -35,10 +36,10 @@ This folder holds automated checks for data contracts and service behavior. The 
 From the repository root:
 
 ```powershell
-python -m pytest tests/test_api.py -q
+python -m pytest tests/test_api.py tests/test_ui.py -q
 ```
 
-For the full suite, run `python -m pytest -q`. A local run of the Day 9 file passed 7 tests. The latency test deliberately exercises the local warehouse; tests that only use the temporary fixture do not depend on the full generated dataset.
+For the full suite, run `python -m pytest -q`. A local Day 10 run of the API and UI files passed 8 tests. The latency test deliberately exercises the local warehouse; tests that only use the temporary fixture do not depend on the full generated dataset.
 
 Keep performance numbers associated with the stated environment. TestClient runs in-process and does not include production networking, TLS, load balancing, or concurrent-user effects.
 

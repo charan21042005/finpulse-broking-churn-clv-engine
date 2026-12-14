@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Sprint-4_of_4-0284C7?style=flat-square&logo=gitbook&logoColor=white" alt="Sprint 4" />
   <img src="https://img.shields.io/badge/Days-10_to_12-7C3AED?style=flat-square" alt="Days 10 to 12" />
   <img src="https://img.shields.io/badge/UI-Streamlit_%2B_Plotly-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit and Plotly" />
-  <img src="https://img.shields.io/badge/Status-Planned-64748B?style=flat-square" alt="Planned" />
+  <img src="https://img.shields.io/badge/Day_10-Executive_View_Built-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 10 executive view built" />
 </p>
 
 ---
@@ -24,7 +24,7 @@ Deliver two coherent stakeholder workflows, validate the application contracts, 
 
 | Day | Build focus | Planned evidence |
 | :---: | :--- | :--- |
-| **10** | Executive retention view | Cohort retention, brokerage-at-risk KPIs, and segment summaries from API data |
+| **10** | Executive retention view | Six live KPI values, server-side filters, cohort heatmap, persona/channel charts; 8 notebook visuals |
 | **11** | RM client risk inspector | Client search, churn/CLV details, SHAP waterfall, and offer simulation |
 | **12** | Quality checks and reproducible delivery | SQL/API/model checks, project run instructions, and interview walkthrough |
 
@@ -38,7 +38,8 @@ Deliver two coherent stakeholder workflows, validate the application contracts, 
 
 ## 🧰 Expected Artifacts
 
-- `src/ui/app.py` and the two files under `src/ui/pages/`
+- `src/ui/app.py` and Day 10 `src/ui/pages/1_Executive_Retention.py` (Day 11 inspector remains planned)
+- [`Day_10_Action_Log.md`](./Day_10_Action_Log.md) and [`notebooks/09_executive_retention_dashboard.ipynb`](../../../notebooks/09_executive_retention_dashboard.ipynb)
 - `tests/` SQL, leakage, model, explanation, and API checks
 - Local run/deployment instructions and screenshots or demo assets when available
 - `Day_10_Action_Log.md` through `Day_12_Action_Log.md`
@@ -46,7 +47,7 @@ Deliver two coherent stakeholder workflows, validate the application contracts, 
 
 ## ✅ Sprint Gate
 
-Confirm both stakeholder flows work from a clean setup, charts use service data, and automated checks report their actual results. Keep unimplemented or unverified behavior clearly identified.
+Day 10 executive view is implemented and verified through Streamlit AppTest and eight passing API/UI tests. Day 11 client inspection and Day 12 delivery checks remain future sprint work.
 
 ---
 
