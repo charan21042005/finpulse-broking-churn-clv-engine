@@ -88,8 +88,15 @@ class PersonaScores(APIModel):
     component_memberships: dict[str, FiniteFloat] = Field(default_factory=dict)
 
 
+class SHAPContribution(APIModel):
+    """Represent one exact local tree contribution in raw-margin units."""
+
+    feature_name: str
+    contribution_log_odds: FiniteFloat
+
+
 class SHAPExplanation(APIModel):
-    """Carry cached local drivers while stating when they are unavailable."""
+    """Carry exact cached attributions plus concise driver summaries."""
 
     available: bool
     source: Literal["duckdb_table", "csv_cache", "unavailable"]
@@ -99,6 +106,7 @@ class SHAPExplanation(APIModel):
     additivity_abs_error: FiniteFloat | None = Field(default=None, ge=0)
     positive_risk_drivers: list[str] = Field(default_factory=list)
     protective_drivers: list[str] = Field(default_factory=list)
+    feature_contributions: list[SHAPContribution] = Field(default_factory=list)
     message: str
 
 
@@ -133,9 +141,26 @@ class ClientRiskResponse(APIModel):
 
 
 # Step 6: Validate caller-supplied what-if controls and cap the returned preview.
-class NBASimulationRequest(APIModel):
-    """Set scenario-only budget and uplift assumptions for an NBA re-run."""
+class ClientSearchItem(APIModel):
+    """Summarize one matching client in the RM search dropdown."""
 
+    client_id: str
+    persona_name: str | None = None
+    calibrated_churn_probability: FiniteFloat = Field(ge=0, le=1)
+
+
+class ClientSearchResponse(APIModel):
+    """Return bounded client matches without exposing a full client dump."""
+
+    query: str
+    total_matches: int = Field(ge=0)
+    clients: list[ClientSearchItem] = Field(default_factory=list)
+
+
+class NBASimulationRequest(APIModel):
+    """Set scenario-only budget, uplift, and optional selected-client context."""
+
+    client_id: str | None = Field(default=None, min_length=1, max_length=64)
     campaign_budget_inr: FiniteFloat = Field(default=500.0, ge=0, le=1_000_000_000)
     relative_uplift_multiplier: FiniteFloat = Field(default=1.0, ge=0, le=5)
     top_client_count: int = Field(default=10, ge=0, le=50)
@@ -170,6 +195,7 @@ class NBASimulationResponse(APIModel):
     scenario_expected_net_value_inr: FiniteFloat
     uplift_is_assumption: bool = True
     funded_clients: list[SimulationClient] = Field(default_factory=list)
+    client_scenario: SimulationClient | None = None
     interpretation_note: str
 
 

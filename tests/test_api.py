@@ -76,7 +76,8 @@ def api_client(tmp_path: Path) -> TestClient:
                 protective_drivers VARCHAR,
                 base_value_log_odds DOUBLE,
                 model_log_odds DOUBLE,
-                additivity_abs_error DOUBLE
+                additivity_abs_error DOUBLE,
+                shap__numeric__age DOUBLE
             )
             """
         )
@@ -84,9 +85,9 @@ def api_client(tmp_path: Path) -> TestClient:
             """
             INSERT INTO client_shap_explanations VALUES
             ('FP000001', 'F&O losses raises model score (+0.2 log-odds)',
-             'account age lowers model score (-0.1 log-odds)', 0.01, 0.11, 0.000001),
+             'account age lowers model score (-0.1 log-odds)', 0.01, 0.11, 0.000001, 0.10),
             ('FP000002', 'No material contribution in this direction.',
-             'No material contribution in this direction.', 0.01, 0.01, 0.0)
+             'No material contribution in this direction.', 0.01, 0.01, 0.0, 0.0)
             """
         )
         connection.execute(
@@ -189,12 +190,27 @@ def test_cohort_and_client_risk_contracts(api_client: TestClient) -> None:
     assert client_payload["persona"]["name"] == "F&O-Oriented Traders"
     assert client_payload["shap"]["available"] is True
     assert client_payload["shap"]["positive_risk_drivers"]
+    assert client_payload["shap"]["feature_contributions"] == [
+        {"feature_name": "numeric__age", "contribution_log_odds": 0.1}
+    ]
+    shap = client_payload["shap"]
+    reconstructed_margin = shap["base_value_log_odds"] + sum(
+        item["contribution_log_odds"] for item in shap["feature_contributions"]
+    )
+    assert reconstructed_margin == pytest.approx(shap["model_log_odds"], abs=1e-6)
     assert client_payload["next_best_action"]["status"] == "funded"
 
     # A scored client without an explanation still receives a useful risk response.
     missing_shap = api_client.get("/clients/FP000003/risk")
     assert missing_shap.status_code == 200
     assert missing_shap.json()["shap"]["available"] is False
+
+    # Search results stay bounded and unknown IDs have no matching dropdown rows.
+    search_response = api_client.get("/clients/search", params={"query": "FP00000"})
+    assert search_response.status_code == 200
+    assert search_response.json()["total_matches"] == 3
+    assert len(search_response.json()["clients"]) == 3
+    assert api_client.get("/clients/search", params={"query": "missing"}).json()["clients"] == []
 
     unknown_client = api_client.get("/clients/FP999999/risk")
     assert unknown_client.status_code == 404
@@ -219,11 +235,14 @@ def test_nba_simulation_is_bounded_and_read_only(api_client: TestClient) -> None
             "campaign_budget_inr": 10,
             "relative_uplift_multiplier": 1.0,
             "top_client_count": 5,
+            "client_id": "FP000001",
         },
     )
     assert funded_scenario.status_code == 200
     assert funded_scenario.json()["funded_client_count"] == 1
     assert funded_scenario.json()["simulated_campaign_spend_inr"] <= 10
+    assert funded_scenario.json()["client_scenario"]["client_id"] == "FP000001"
+    assert funded_scenario.json()["client_scenario"]["status"] == "funded"
 
     invalid_budget = api_client.post(
         "/simulate/nba", json={"campaign_budget_inr": -1}

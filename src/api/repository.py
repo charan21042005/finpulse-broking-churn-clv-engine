@@ -128,10 +128,13 @@ def _read_optional_shap_cache(
     if "client_shap_explanations" in available_tables:
         columns = _table_columns(connection, "client_shap_explanations")
         selected = [name for name in SHAP_COLUMNS if name in columns]
+        selected.extend(sorted(name for name in columns if name.startswith("shap__")))
         if "client_id" in selected and any(
             name in selected for name in SHAP_DRIVER_COLUMNS
         ):
-            query = f'SELECT {", ".join(selected)} FROM "client_shap_explanations"'
+            # Quote generated one-hot feature names; categories may contain hyphens.
+            selected_sql = ", ".join(f'"{name.replace(chr(34), chr(34) * 2)}"' for name in selected)
+            query = f'SELECT {selected_sql} FROM "client_shap_explanations"'
             return connection.execute(query).fetchdf(), "duckdb_table"
 
     # A CSV export is a cached payload, so missing database explanations need not
@@ -140,6 +143,7 @@ def _read_optional_shap_cache(
         try:
             available_csv_columns = set(pd.read_csv(csv_path, nrows=0).columns)
             selected = [name for name in SHAP_COLUMNS if name in available_csv_columns]
+            selected.extend(sorted(name for name in available_csv_columns if name.startswith("shap__")))
             if "client_id" in selected and any(
                 name in selected for name in SHAP_DRIVER_COLUMNS
             ):

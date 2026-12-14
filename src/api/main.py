@@ -14,6 +14,8 @@ from fastapi.responses import JSONResponse
 from src.api.repository import DataSnapshot, RepositoryUnavailable, summarize_cohorts, load_snapshot
 from src.api.schemas import (
     ClientRiskResponse,
+    ClientSearchItem,
+    ClientSearchResponse,
     CohortRetentionResponse,
     ExecutiveMetricsResponse,
     HealthResponse,
@@ -22,6 +24,7 @@ from src.api.schemas import (
     Recommendation,
     PersonaScores,
     SHAPExplanation,
+    SHAPContribution,
     SimulationClient,
     SegmentDistributionItem,
     SegmentDistributionResponse,
@@ -260,7 +263,42 @@ def create_app(
             segments=rows,
         )
 
-    # Step 9: Build one client response from score, cached SHAP, and saved NBA maps.
+    # Step 9: Provide a searchable, bounded list for the relationship-manager page.
+    @app.get(
+        "/clients/search",
+        response_model=ClientSearchResponse,
+        tags=["Client risk"],
+    )
+    def search_clients(
+        query: str = Query(default="", max_length=64),
+        limit: int = Query(default=20, ge=1, le=50),
+        snapshot: DataSnapshot = Depends(get_snapshot),
+    ) -> ClientSearchResponse:
+        """Search client IDs without returning every score row to the UI."""
+
+        normalized_query = query.strip().casefold()
+        matching_rows = [
+            payload["score"]
+            for client_id, payload in snapshot.clients.items()
+            if normalized_query in client_id.casefold()
+        ]
+        matching_rows.sort(key=lambda row: str(row["client_id"]))
+        return ClientSearchResponse(
+            query=query,
+            total_matches=len(matching_rows),
+            clients=[
+                ClientSearchItem(
+                    client_id=str(row["client_id"]),
+                    persona_name=row.get("persona_name"),
+                    calibrated_churn_probability=_safe_float(
+                        row.get("calibrated_churn_probability")
+                    ),
+                )
+                for row in matching_rows[:limit]
+            ],
+        )
+
+    # Step 10: Build one client response from score, cached SHAP, and saved NBA maps.
     @app.get(
         "/clients/{client_id}/risk",
         response_model=ClientRiskResponse,
@@ -329,6 +367,14 @@ def create_app(
                 protective_drivers=_driver_list(
                     shap_payload.get("protective_drivers")
                 ),
+                feature_contributions=[
+                    SHAPContribution(
+                        feature_name=column.removeprefix("shap__"),
+                        contribution_log_odds=_safe_float(value),
+                    )
+                    for column, value in shap_payload.items()
+                    if column.startswith("shap__") and value is not None
+                ],
                 message=(
                     "Cached client-level SHAP payload loaded. Contributions explain "
                     "the tree margin and are not causal effects."
@@ -399,7 +445,7 @@ def create_app(
             interpretation_note=RISK_INTERPRETATION,
         )
 
-    # Step 10: Re-run scenario arithmetic against cached proposals without writing data.
+    # Step 11: Re-run scenario arithmetic against cached proposals without writing data.
     @app.post(
         "/simulate/nba",
         response_model=NBASimulationResponse,
@@ -510,6 +556,31 @@ def create_app(
             for _, row in funded_rows.head(request_body.top_client_count).iterrows()
         ]
 
+        # Keep the selected client's scenario visible even when the global budget defers it.
+        client_row = None
+        if request_body.client_id is not None:
+            matching_client = allocated.loc[
+                allocated["client_id"].astype(str).eq(request_body.client_id)
+            ]
+            if matching_client.empty:
+                raise HTTPException(
+                    status_code=404,
+                    detail={
+                        "code": "client_not_found",
+                        "message": f"No scored client was found for ID '{request_body.client_id}'.",
+                    },
+                )
+            row = matching_client.iloc[0]
+            client_row = SimulationClient(
+                client_id=str(row["client_id"]),
+                action=str(row["recommended_action"]),
+                status=str(row["recommendation_status"]),
+                estimated_action_cost_inr=_safe_float(row["estimated_action_cost_inr"]),
+                expected_retained_brokerage_inr=_safe_float(row["expected_retained_brokerage_inr"]),
+                expected_net_value_inr=_safe_float(row["expected_net_value_inr"]),
+                budget_rank=int(row["budget_rank"]) if pd.notna(row["budget_rank"]) else None,
+            )
+
         # Aggregate funded economics only; deferred candidates are not campaign spend.
         proposed_mask = allocated["proposed_action"].ne("Monitor / No Funded Action")
         funded_spend = float(funded_rows["estimated_action_cost_inr"].sum())
@@ -539,10 +610,11 @@ def create_app(
             scenario_expected_retained_brokerage_inr=funded_retained_value,
             scenario_expected_net_value_inr=funded_net_value,
             funded_clients=preview,
+            client_scenario=client_row,
             interpretation_note=SIMULATION_INTERPRETATION,
         )
 
-    # Step 11: Convert uncaught repository errors into a small, predictable JSON body.
+    # Step 12: Convert uncaught repository errors into a small, predictable JSON body.
     @app.exception_handler(RepositoryUnavailable)
     async def repository_error_handler(
         _request: Request, error: RepositoryUnavailable
@@ -560,6 +632,6 @@ def create_app(
     return app
 
 
-# Step 12: Export the importable ASGI application used by Uvicorn and TestClient.
+# Step 13: Export the importable ASGI application used by Uvicorn and TestClient.
 app = create_app()
 
