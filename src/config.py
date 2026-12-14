@@ -6,6 +6,7 @@ code from quietly inventing different file locations or date boundaries.
 
 # `Path` joins filesystem paths safely across Windows, macOS, and Linux.
 from pathlib import Path
+import os
 
 # This file is in `src/`, so its parent directory is the repository root.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,13 @@ DATA_DIR = PROJECT_ROOT / "data"
 # Raw Parquet/CSV inputs are kept separate from the query-ready database.
 RAW_DATA_DIR = DATA_DIR / "raw"
 # DuckDB is an embedded database stored as a local file in this project.
-WAREHOUSE_PATH = DATA_DIR / "warehouse" / "finpulse_broking.duckdb"
+# Containers may mount the warehouse elsewhere; local development keeps this default.
+WAREHOUSE_PATH = Path(
+    os.getenv(
+        "FINPULSE_WAREHOUSE_PATH",
+        str(DATA_DIR / "warehouse" / "finpulse_broking.duckdb"),
+    )
+).expanduser()
 # Versioned SQL lives here so setup and feature logic can be reviewed in Git.
 SQL_DIR = PROJECT_ROOT / "src" / "sql"
 

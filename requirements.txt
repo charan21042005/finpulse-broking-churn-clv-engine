@@ -7,6 +7,7 @@ jupyterlab>=4.2         # Interactive notebook environment for the learning work
 matplotlib>=3.9         # Base plotting library for static diagnostic charts.
 seaborn>=0.13           # Statistical charts layered on Matplotlib.
 plotly>=5.24            # Interactive charts for later dashboard work.
+pillow>=10.4            # Reproducibly render the animated Day 12 project walkthrough.
 faker>=30.0             # Locale-aware examples of synthetic profile data.
 pandera>=0.21           # DataFrame schemas and validation before database loading.
 
