@@ -31,6 +31,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`07_nba_policy_and_roi.ipynb`](./07_nba_policy_and_roi.ipynb) | Deterministic rules, expected-value scenarios, SHAP/persona routing, budget guardrails, and 15 visualizations | **Day 8 complete; uplift is assumption-based** |
 | [`08_fastapi_api_contracts.ipynb`](./08_fastapi_api_contracts.ipynb) | Typed REST contracts, live TestClient responses, cohort/client-risk analysis, scenario simulation, and 15 visualizations | **Day 9 complete; warm p95 8.57 ms** |
 | [`09_executive_retention_dashboard.ipynb`](./09_executive_retention_dashboard.ipynb) | API-first Streamlit dashboard data walkthrough, signup cohort heatmap, persona/channel summaries, server-filter checks, and 12 Plotly visuals | **Day 10 complete** |
+| [`10_client_risk_inspector.ipynb`](./10_client_risk_inspector.ipynb) | API-first client lookup, probability and value plots, GMM memberships, exact SHAP waterfall/additivity, action economics, and uplift sensitivity | **Day 11 complete** |
 
 ## ✍️ Notebook Conventions
 
@@ -79,3 +80,7 @@ The executed API notebook inspects all five routes and renders 15 charts: a requ
 ## Day 10 result
 
 The executive portal renders six API-backed KPI values, two server-backed filters, a one-window cohort heatmap, persona bars, and an acquisition treemap. The executed Day 10 notebook contains 16 numbered code cells and 12 interactive Plotly figures. Its API-first checks compare filtered and unfiltered cohort denominators and verify that impossible filters return an empty list cleanly. A Streamlit AppTest smoke check confirms six metrics, two selectboxes, and three charts render and that a changed channel reaches the API query parameters.
+
+## Day 11 result
+
+The client inspector provides bounded API search, calibrated probability and value cards, four soft GMM membership bars, a feature-level SHAP waterfall that preserves additivity, the saved NBA proposal, and an interactive budget/uplift scenario. The API reads all generated `shap__*` columns and safely quotes encoded feature names in DuckDB SQL. The Day 11 notebook contains 16 numbered code cells and eight Plotly visuals covering probability, CLV/risk, persona uncertainty, local contribution direction, margin reconstruction, and scenario sensitivity.

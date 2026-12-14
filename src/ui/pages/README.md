@@ -7,7 +7,7 @@
 <p>
   <img src="https://img.shields.io/badge/Pages-2_Workflows-2563EB?style=flat-square" alt="Two views" />
   <img src="https://img.shields.io/badge/Charts-Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly" />
-  <img src="https://img.shields.io/badge/Day_10-Executive_Page_Built-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Day 10 executive page built" />
+  <img src="https://img.shields.io/badge/Days_10_11-Pages_Built-16A34A?style=flat-square&logo=checkmarx&logoColor=white" alt="Days 10 and 11 pages built" />
 </p>
 
 ---
@@ -19,7 +19,7 @@
 | Page | User task | Status and content |
 | :--- | :--- | :--- |
 | [`1_Executive_Retention.py`](./1_Executive_Retention.py) | Review portfolio retention patterns | Built: API-backed metrics, channel/persona filters, cohort outcome heatmap, persona and channel summaries |
-| `2_Client_Risk_Inspector.py` | Inspect and simulate one client | Day 11 planned |
+| [`2_Client_Risk_Inspector.py`](./2_Client_Risk_Inspector.py) | Inspect and simulate one client | Built: bounded ID search, calibrated risk/value cards, soft persona bars, additive SHAP waterfall, saved action, budget/uplift scenarios |
 
 ## Interaction contract
 

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Day_6_Behavioral_Personas-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 6 behavioral personas" />
+  <img src="https://img.shields.io/badge/Project-Day_11_Client_Inspector-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 11 client inspector" />
   <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=for-the-badge&logo=duckdb&logoColor=white" alt="Data target: 100K plus rows" />
   <br />
   <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL first feature store" />
@@ -138,7 +138,7 @@ Each working area has a focused README with its purpose, contents, conventions, 
 | **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | Days 1–3 complete |
 | **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | Days 4–6 built; BIC prefers larger tested k |
 | **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | Days 7–9 built |
-| **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | Day 10 built; Days 11–12 planned |
+| **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | Days 10–11 built; Day 12 planned |
 
 ---
 
