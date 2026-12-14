@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Project-Day_11_Client_Inspector-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 11 client inspector" />
+  <img src="https://img.shields.io/badge/Project-Day_12_Delivery_Ready-16A34A?style=for-the-badge&logo=checkbox&logoColor=white" alt="Project stage: Day 12 delivery" />
   <img src="https://img.shields.io/badge/Data-100K%2B_Target_Rows-0EA5E9?style=for-the-badge&logo=duckdb&logoColor=white" alt="Data target: 100K plus rows" />
   <br />
   <img src="https://img.shields.io/badge/Feature_Store-SQL_First-7C3AED?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQL first feature store" />
@@ -138,7 +138,7 @@ Each working area has a focused README with its purpose, contents, conventions, 
 | **1 · Data & SQL** | 1–3 | Schema, synthetic dataset, SQL feature warehouse | Days 1–3 complete |
 | **2 · Churn & CLV** | 4–6 | Temporal model benchmark, calibration, CLV, personas | Days 4–6 built; BIC prefers larger tested k |
 | **3 · Explain & Serve** | 7–9 | SHAP, NBA policy, typed FastAPI endpoints | Days 7–9 built |
-| **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | Days 10–11 built; Day 12 planned |
+| **4 · UI & Delivery** | 10–12 | Executive/RM portal, validation, reproducible demo | Days 10–12 implemented; model quality targets remain transparent |
 
 ---
 
@@ -183,6 +183,30 @@ python -m pip install -r requirements.txt
 ```bash
 python -c "import duckdb; c=duckdb.connect('data/warehouse/finpulse_broking.duckdb'); c.execute(open('src/sql/01_schema.sql').read()); print(c.execute('show tables').fetchall()); c.close()"
 ```
+
+### One-command container demo
+
+With Docker Desktop or another Docker Engine running, build and launch the API and UI:
+
+```bash
+docker compose up --build
+```
+
+Open `http://127.0.0.1:8501`. A fresh Compose volume receives a small, deterministic **demo fixture** for exploring the endpoints and pages. An existing prepared warehouse is preserved. The fixture is not the 15,000-client model-training dataset and does not contain fitted-model predictions. Stop the app with `Ctrl+C`, or run `docker compose down` in another terminal.
+
+### Run the validation suite
+
+```bash
+python -m pytest -v
+```
+
+GitHub Actions runs the Python suite and builds/smoke-tests the Compose services. The Day 4 LightGBM PR-AUC target (`> 0.72`) and top-20% lift target (`> 3.0x`) remain unmet in the recorded benchmark; see the [model report](models/artifacts/day04_churn_benchmark_metrics.json) and [Day 12 action log](docs/Daily_Actions/Sprint_4_Dashboard_and_Delivery/Day_12_Action_Log.md) for measured values and evaluation limits.
+
+### Day 12 animated walkthrough
+
+![FinPulse AI project walkthrough](assets/finpulse_day12_walkthrough.gif)
+
+The GIF is an animated architecture and metric walkthrough for GitHub. It is not a screen recording of the live Streamlit interface.
 
 ### Notebook Style
 

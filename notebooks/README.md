@@ -32,6 +32,7 @@ This folder will hold the end-to-end visual data science and machine learning wa
 | [`08_fastapi_api_contracts.ipynb`](./08_fastapi_api_contracts.ipynb) | Typed REST contracts, live TestClient responses, cohort/client-risk analysis, scenario simulation, and 15 visualizations | **Day 9 complete; warm p95 8.57 ms** |
 | [`09_executive_retention_dashboard.ipynb`](./09_executive_retention_dashboard.ipynb) | API-first Streamlit dashboard data walkthrough, signup cohort heatmap, persona/channel summaries, server-filter checks, and 12 Plotly visuals | **Day 10 complete** |
 | [`10_client_risk_inspector.ipynb`](./10_client_risk_inspector.ipynb) | API-first client lookup, probability and value plots, GMM memberships, exact SHAP waterfall/additivity, action economics, and uplift sensitivity | **Day 11 complete** |
+| [`11_delivery_quality_and_interview.ipynb`](./11_delivery_quality_and_interview.ipynb) | Executed, beginner-commented test strategy, temporal split diagnostics, PR-AUC/lift gate audit, calibration, API/CI architecture, latency, and 15 rendered Plotly visuals | **Day 12 complete** |
 
 ## ✍️ Notebook Conventions
 
@@ -84,3 +85,7 @@ The executive portal renders six API-backed KPI values, two server-backed filter
 ## Day 11 result
 
 The client inspector provides bounded API search, calibrated probability and value cards, four soft GMM membership bars, a feature-level SHAP waterfall that preserves additivity, the saved NBA proposal, and an interactive budget/uplift scenario. The API reads all generated `shap__*` columns and safely quotes encoded feature names in DuckDB SQL. The Day 11 notebook contains 26 numbered code cells and 16 Plotly visuals covering probability, CLV/risk, persona uncertainty, local contribution direction, margin reconstruction, and scenario sensitivity.
+
+## Day 12 result
+
+The delivery pass adds 15 automated checks across schema constraints, SQL cutoff/leakage rules, model-report gate consistency, API/UI behavior, and a deterministic Compose demo fixture. The beginner notebook visualizes temporal cohort sizes, observed label prevalence, model average precision and top-20% lift against roadmap targets, latency, test coverage, and system architecture. The recorded selected XGBoost test average precision is 0.2074 and LightGBM average precision is 0.1781; the specified LightGBM PR-AUC and lift targets remain unmet. No metric is relabeled as a pass to satisfy the roadmap card.
